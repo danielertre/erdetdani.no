@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treforbindelser – beregningsverktøy (NS-EN 1995-1-1)</title>
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<meta name="description" content="Beregningsverktøy for treforbindelser etter NS-EN 1995-1-1 (Eurokode 5). Man velger tre-tre eller stål-tre, materialer, festemiddel, geometri og laster fra rullgardiner, og får bæreevne, utnyttelse og figurer av snitt, plan og kraftfordeling. Beregninger og verdibibliotek kan vises ved behov. Ligner et regneark for dimensjonering av spiker-, skrue-, bolt- og dybelforbindelser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Prosjektinfo (må fylles ut først) ============ -->
+<div class="modal" id="projModal" hidden>
+  <form class="box" id="projForm" autocomplete="off">
+    <h2>Prosjektopplysninger</h2>
+    <p>Fyll inn før du starter beregningen. Opplysningene følger utskriften.</p>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="field"><label for="pName">Prosjektnavn</label><input class="solo in" id="pName" style="border:1px solid #c8d0d9;border-radius:8px" required placeholder="f.eks. Daniels dansegulv"></div>
+      <div class="field"><label for="pNo">Prosjektnummer</label><input class="solo in" id="pNo" style="border:1px solid #c8d0d9;border-radius:8px" required placeholder="f.eks. 12345-66"></div>
+      <div class="field"><label for="pInit">Utførendes initialer</label><input class="solo in" id="pInit" style="border:1px solid #c8d0d9;border-radius:8px" required maxlength="8" placeholder="f.eks. DE"></div>
+    </div>
+    <div class="err" id="projErr" hidden>Alle tre feltene må fylles ut.</div>
+    <div class="actions"><button type="button" class="btn" id="projCancel" hidden>Avbryt</button><button class="btn primary" type="submit">Start beregning →</button></div>
+  </form>
+</div>
+
+<!-- ============ Topp ============ -->
+<header class="topbar">
+  <div class="brand">
+    <a href="../jobb/" aria-label="Tilbake til skrivebordet" title="Tilbake til skrivebordet" style="width:30px;font-size:24px;line-height:30px;text-align:center;color:inherit;text-decoration:none">←</a>
+    <div>Treforbindelser <small>Beregning etter NS-EN 1995-1-1</small></div>
+  </div>
+  <div class="projchips" id="projChips"></div>
+  <button class="btn" id="btnProj">Endre prosjekt</button>
+  <button class="btn" id="btnPrint">Skriv ut / PDF</button>
+  <button class="btn" id="btnReset" title="Nullstill alle inndata">Nullstill</button>
+</header>
+
+<div class="wrap">
+<!-- ================= VENSTRE: inndata og resultat ================= -->
+<main class="main">
+
+  <!-- 1 -->
+  <details class="card" open id="sec1">
+    <summary><span class="step">1</span>Forbindelsestype <span class="sub">velg først</span></summary>
+    <div class="body">
+      <div class="typecards">
+        <button type="button" class="typecard" data-conn="TT" id="cardTT">
+          <svg viewBox="0 0 160 58"><rect x="14" y="8" width="52" height="42" fill="#d9b88a" stroke="#8a6330"/><rect x="66" y="16" width="80" height="34" fill="#c9a06a" stroke="#8a6330"/><path d="M26 29H112" stroke="#39434f" stroke-width="3"/><rect x="22" y="23" width="4" height="12" fill="#39434f"/></svg>
+          <b>Tre – tre</b><span>Spiker, skruer, dybler eller bolter mellom to eller tre trebiter</span>
+        </button>
+        <button type="button" class="typecard" data-conn="ST" id="cardST">
+          <svg viewBox="0 0 160 58"><rect x="14" y="8" width="12" height="42" fill="#9fadbb" stroke="#5c6b7b"/><rect x="26" y="8" width="120" height="42" fill="#d9b88a" stroke="#8a6330"/><path d="M20 29H92" stroke="#39434f" stroke-width="3"/><rect x="12" y="23" width="4" height="12" fill="#39434f"/></svg>
+          <b>Stål – tre</b><span>Festemidler mellom stålplate og trekonstruksjon (utenpå eller innslisset)</span>
+        </button>
+      </div>
+      <div class="grid" style="margin-top:14px" data-if="conn">
+        <div class="field" style="grid-column:1/-1">
+          <label for="sub">Utførelse</label>
+          <div class="in"><select id="sub" data-k="sub"></select></div>
+          <span class="hint" id="subHint"></span>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div id="gated" class="main">
+
+  <!-- 2 -->
+  <details class="card" open id="sec2">
+    <summary><span class="step">2</span>Materialer <span class="sub">fasthetsklasse, tykkelser, partialfaktorer</span></summary>
+    <div class="body">
+      <h4>Tre</h4>
+      <div class="grid two">
+        <div class="field">
+          <label for="class1"><span data-if="conn==='TT'">Fasthetsklasse – element 1</span><span data-if="conn==='ST'">Fasthetsklasse – tre</span> <span class="ref">Materials</span></label>
+          <div class="in"><select id="class1" data-k="class1" data-matsel></select></div>
+          <div class="matchips" id="chips1"></div>
+        </div>
+        <div class="field" data-if="conn==='TT'">
+          <label for="class2">Fasthetsklasse – element 2 <span class="ref">Materials</span></label>
+          <div class="in"><select id="class2" data-k="class2" data-matsel></select></div>
+          <div class="matchips" id="chips2"></div>
+        </div>
+      </div>
+      <div class="grid three" style="margin-top:12px">
+        <div class="field" data-if="conn==='TT'"><label for="b1"><span class="sym">b₁</span> Tykkelse element 1</label><div class="in"><input id="b1" type="number" min="1" step="any" data-k="b1"><span class="unit">mm</span></div></div>
+        <div class="field" data-if="conn==='TT'"><label for="b2"><span class="sym">b₂</span> Tykkelse element 2</label><div class="in"><input id="b2" type="number" min="1" step="any" data-k="b2"><span class="unit">mm</span></div></div>
+        <div class="field" data-if="conn==='ST'"><label for="bw"><span class="sym">b</span> Treets tykkelse/bredde</label><div class="in"><input id="bw" type="number" min="1" step="any" data-k="b"><span class="unit">mm</span></div></div>
+        <div class="field"><label for="gammaM"><span class="sym">γM</span> Partialfaktor <span class="ref">EC5, 2.4.1, Tab. 2.3</span></label><div class="in"><input id="gammaM" type="number" min="1" step="0.05" data-k="gammaM"></div></div>
+        <div class="field"><label for="kmod"><span class="sym">kmod</span> Modifikasjonsfaktor <span class="ref">EC5, 3.1.3, Tab. 3.1</span></label><div class="in"><input id="kmod" type="number" min="0.1" max="1.1" step="0.05" data-k="kmod"></div></div>
+      </div>
+      <div data-if="conn==='ST'">
+        <h4>Stålplate</h4>
+        <div class="grid three">
+          <div class="field"><label for="tsteel"><span class="sym">t_stål</span> Platetykkelse <span class="ref">EC5, 8.2.3</span></label><div class="in"><input id="tsteel" type="number" min="0.5" step="any" data-k="tsteel"><span class="unit">mm</span></div></div>
+          <div class="field"><label for="steel">Stålkvalitet <span class="ref">EN 10025</span></label><div class="in"><select id="steel" data-k="steel"><option>S235</option><option>S275</option><option>S355</option><option>S460</option></select></div><span class="hint" id="steelHint"></span></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 3 -->
+  <details class="card" open id="sec3">
+    <summary><span class="step">3</span>Festemiddel</summary>
+    <div class="body">
+      <div class="grid">
+        <div class="field">
+          <label for="fastener">Type festemiddel</label>
+          <div class="in"><select id="fastener" data-k="fastener"></select></div>
+        </div>
+        <div class="field" data-if="fastener==='Bolt'">
+          <label for="boltSel"><span class="sym">d</span> Boltdimensjon</label>
+          <div class="in"><select id="boltSel" data-k="d" data-type="num"></select></div>
+        </div>
+        <div class="field" data-if="fastener!=='Bolt'">
+          <label for="dIn"><span class="sym">d</span> Nominell diameter</label>
+          <div class="in"><input id="dIn" type="number" min="1" step="any" data-k="d"><span class="unit">mm</span></div>
+          <span class="hint" id="dHint"></span>
+        </div>
+        <div class="field" data-if="fastener==='Bolt'">
+          <label for="boltType">Boltetype <span class="ref">EC3-1-8, Tab. 3.4</span></label>
+          <div class="in"><select id="boltType" data-k="boltType"><option value="Other">Vanlig (kappe)</option><option value="Countersunk">Forsenket hode</option></select></div>
+        </div>
+        <div class="field">
+          <label for="lpen"><span class="sym">l_pen</span> Penetrasjonslengde <span class="ref">fastemiddellengde</span></label>
+          <div class="in"><input id="lpen" type="number" min="1" step="any" data-k="lpen"><span class="unit">mm</span></div>
+        </div>
+        <div class="field" data-if="fastener==='Screw'">
+          <label for="lef"><span class="sym">l_ef</span> Gjenget lengde <span class="ref">EC5, 8.7.2</span></label>
+          <div class="in"><input id="lef" type="number" min="1" step="any" data-k="lef" data-opt placeholder="= l_pen"><span class="unit">mm</span></div>
+        </div>
+        <div class="field" data-if="conn==='TT'">
+          <label for="alpha1"><span class="sym">α₁</span> Vinkel kraft–fiber, element 1</label>
+          <div class="in"><input id="alpha1" type="number" min="0" max="90" step="any" data-k="alpha1"><span class="unit">°</span></div>
+        </div>
+        <div class="field" data-if="conn==='TT'">
+          <label for="alpha2"><span class="sym">α₂</span> Vinkel kraft–fiber, element 2</label>
+          <div class="in"><input id="alpha2" type="number" min="0" max="90" step="any" data-k="alpha2"><span class="unit">°</span></div>
+        </div>
+        <div class="field" data-if="conn==='ST'">
+          <label for="alpha"><span class="sym">α</span> Vinkel kraft–fiber</label>
+          <div class="in"><input id="alpha" type="number" min="0" max="90" step="any" data-k="alpha"><span class="unit">°</span></div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div class="field">
+          <label for="predrill1"><span data-if="conn==='TT'">Forboring element 1</span><span data-if="conn==='ST'">Forboring i tre</span> <span class="ref">EC5, 8.3.1.1(2)</span></label>
+          <div class="in"><select id="predrill1" data-k="predrill1"><option value="auto">Automatisk</option><option value="Yes">Ja</option><option value="No">Nei</option></select></div>
+          <span class="hint" id="preHint1"></span>
+        </div>
+        <div class="field" data-if="conn==='TT'">
+          <label for="predrill2">Forboring element 2 <span class="ref">EC5, 8.3.1.1(2)</span></label>
+          <div class="in"><select id="predrill2" data-k="predrill2"><option value="auto">Automatisk</option><option value="Yes">Ja</option><option value="No">Nei</option></select></div>
+          <span class="hint" id="preHint2"></span>
+        </div>
+        <div class="field" data-if="fastener!=='Dowel'">
+          <label for="rope">Medregn tau-effekt <span class="ref">EC5, 8.2.2(2)</span></label>
+          <div class="in"><select id="rope" data-k="rope"><option value="Yes">Ja</option><option value="No">Nei</option></select></div>
+        </div>
+      </div>
+
+      <details class="mini">
+        <summary>Avanserte festemiddelverdier (leverandørdata m.m.)</summary>
+        <div class="minibody">
+          <div class="grid">
+            <div class="field"><label for="fuk"><span class="sym">f_uk</span> Strekkfasthet <span class="ref">overstyr</span></label><div class="in"><input id="fuk" type="number" min="1" step="any" data-k="fuk" data-opt><span class="unit">N/mm²</span></div><span class="hint" id="fukHint"></span></div>
+            <div class="field"><label for="defSup"><span class="sym">d_ef</span> Effektiv diameter <span class="ref">ETA</span></label><div class="in"><input id="defSup" type="number" min="1" step="any" data-k="defSup" data-opt><span class="unit">mm</span></div><span class="hint" id="defHint"></span></div>
+            <div class="field"><label for="MySup"><span class="sym">M_y,Rk</span> Flytemoment <span class="ref">ETA</span></label><div class="in"><input id="MySup" type="number" min="1" step="any" data-k="MySup" data-opt><span class="unit">N·mm</span></div><span class="hint">Tomt = beregnes etter EC5</span></div>
+            <div class="field" data-if="fastener!=='Dowel'"><label for="dh"><span class="sym">d_h</span> Hode-/skivediameter</label><div class="in"><input id="dh" type="number" min="1" step="any" data-k="dh" data-opt placeholder="2·d"><span class="unit">mm</span></div></div>
+            <div class="field" data-if="conn==='ST'"><label for="dblK">Dobbel stivhet <span class="ref">EC5, 7.1(3)</span></label><div class="in"><select id="dblK" data-k="doubleStiff"><option value="No">Nei</option><option value="Yes">Ja (stål–tre)</option></select></div></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <!-- 4 -->
+  <details class="card" open id="sec4">
+    <summary><span class="step">4</span>Antall festemidler og geometri</summary>
+    <div class="body">
+      <div class="grid">
+        <div class="field"><label for="nx"><span class="sym">n<sub>x</sub></span> Antall langs X</label><div class="in"><input id="nx" type="number" min="1" max="60" step="1" data-k="nx"></div></div>
+        <div class="field"><label for="ny"><span class="sym">n<sub>y</sub></span> Antall langs Y</label><div class="in"><input id="ny" type="number" min="1" max="60" step="1" data-k="ny"></div></div>
+        <div class="field"><label for="dx"><span class="sym">Δx</span> Senteravstand X</label><div class="in"><input id="dx" type="number" min="1" step="any" data-k="dx"><span class="unit">mm</span></div></div>
+        <div class="field"><label for="dy"><span class="sym">Δy</span> Senteravstand Y</label><div class="in"><input id="dy" type="number" min="1" step="any" data-k="dy"><span class="unit">mm</span></div></div>
+        <div class="field">
+          <label for="planes">Antall skjærsnitt</label>
+          <div class="in"><select id="planes" data-k="planes" data-type="num" data-opt><option value="">Automatisk</option><option value="1">1</option><option value="2">2</option></select></div>
+          <span class="hint" id="planesHint"></span>
+        </div>
+        <div class="field">
+          <label for="gA1"><span data-if="conn==='TT'">Fiberretning element 1</span><span data-if="conn==='ST'">Fiberretning tre</span> <span class="ref">rel. X-aksen</span></label>
+          <div class="in"><select id="gA1" data-k="gAlpha1" data-type="num"><option value="0">0° (∥ X)</option><option value="90">90° (∥ Y)</option></select></div>
+        </div>
+        <div class="field" data-if="conn==='TT'">
+          <label for="gA2">Fiberretning element 2 <span class="ref">rel. X-aksen</span></label>
+          <div class="in"><select id="gA2" data-k="gAlpha2" data-type="num"><option value="0">0° (∥ X)</option><option value="90">90° (∥ Y)</option></select></div>
+        </div>
+        <div class="field">
+          <label for="inter">Interaksjon aksial + skjær <span class="ref">EC5, 8.3.3 / 8.7.2</span></label>
+          <div class="in"><select id="inter" data-k="interaction"><option value="auto">Automatisk (etter type)</option><option value="lin">Lineær (glatte spiker)</option><option value="quad">Kvadratisk (øvrige)</option></select></div>
+        </div>
+      </div>
+      <div class="msgs" id="spacingMsgs"></div>
+      <div data-if="conn==='ST' &amp;&amp; (fastener==='Bolt' || fastener==='Dowel')">
+        <h4>Hullkant i stålplate <span class="sub">EC3-1-8, Tab. 3.4</span></h4>
+        <div class="grid">
+          <div class="field"><label for="pe1"><span class="sym">e₁</span> Endeavstand</label><div class="in"><input id="pe1" type="number" min="1" step="any" data-k="plate.e1"><span class="unit">mm</span></div></div>
+          <div class="field"><label for="pe2"><span class="sym">e₂</span> Kantavstand</label><div class="in"><input id="pe2" type="number" min="1" step="any" data-k="plate.e2"><span class="unit">mm</span></div></div>
+          <div class="field"><label for="pd0"><span class="sym">d₀</span> Hulldiameter</label><div class="in"><input id="pd0" type="number" min="1" step="any" data-k="plate.d0" data-opt placeholder="d + 2"><span class="unit">mm</span></div></div>
+          <div class="field"><label for="pgm2"><span class="sym">γM2</span></label><div class="in"><input id="pgm2" type="number" min="1" step="0.05" data-k="plate.gM2"></div></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 5 -->
+  <details class="card" open id="sec5">
+    <summary><span class="step">5</span>Påførte laster <span class="sub">dimensjonerende, i festemiddelgruppens tyngdepunkt (CR)</span></summary>
+    <div class="body">
+      <div class="grid three">
+        <div class="field"><label for="FX"><span class="sym">F_X</span> Skjær langs X</label><div class="in"><input id="FX" type="number" step="any" data-k="loads.FX"><span class="unit">kN</span></div></div>
+        <div class="field"><label for="FY"><span class="sym">F_Y</span> Skjær langs Y</label><div class="in"><input id="FY" type="number" step="any" data-k="loads.FY"><span class="unit">kN</span></div></div>
+        <div class="field"><label for="FZ"><span class="sym">F_Z</span> Aksial (uttrekk +)</label><div class="in"><input id="FZ" type="number" step="any" data-k="loads.FZ"><span class="unit">kN</span></div></div>
+        <div class="field"><label for="MX"><span class="sym">M_X</span> Moment om X</label><div class="in"><input id="MX" type="number" step="any" data-k="loads.MX"><span class="unit">kNm</span></div></div>
+        <div class="field"><label for="MY"><span class="sym">M_Y</span> Moment om Y</label><div class="in"><input id="MY" type="number" step="any" data-k="loads.MY"><span class="unit">kNm</span></div></div>
+        <div class="field"><label for="MZ"><span class="sym">M_Z</span> Moment om Z (i planet)</label><div class="in"><input id="MZ" type="number" step="any" data-k="loads.MZ"><span class="unit">kNm</span></div></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Fortegn: X mot høyre, Y opp, Z ut av planet mot betrakter (sett fra festemiddelhodene). Momenter etter høyrehåndsregelen – positivt M<sub>Z</sub> virker mot klokka. Positiv F<sub>Z</sub> gir uttrekk. Laster oppgis for hele forbindelsen; skjærkrefter deles på antall skjærsnitt.</p>
+    </div>
+  </details>
+
+  <!-- 6 -->
+  <details class="card" open id="sec6">
+    <summary><span class="step">6</span>Resultater</summary>
+    <div class="body" id="results"></div>
+  </details>
+
+  <details class="card" id="secCalc">
+    <summary><span class="step" style="background:#5d6b7b">⋯</span>Beregninger – bakgrunn med ligninger og referanser <span class="sub">utvid for å se detaljer</span></summary>
+    <div class="body" id="calcBody"></div>
+  </details>
+
+  <details class="card" id="secLib">
+    <summary><span class="step" style="background:#5d6b7b">⋯</span>Verdibibliotek <span class="sub">materialer, festemidler, bolter</span></summary>
+    <div class="body" id="libBody"></div>
+  </details>
+  </div>
+</main>
+
+<!-- ================= HØYRE: figurer ================= -->
+<aside class="side" id="side">
+  <div class="card sidesummary" id="sideSum"></div>
+  <div class="card fig"><h3>Snitt – inntrengningsdybde <span class="ref">EC5, 8.2</span></h3><p>Innstikk i hvert element (t₁, t₂), penetrasjonslengde og festemiddeltype.</p><div id="fig1"></div></div>
+  <div class="card fig"><h3>Plan – festemiddelbilde og påførte laster <span class="ref">CR = tyngdepunkt</span></h3><p>Oppdateres ved endring av antall, avstander, festemiddeltype og laster.</p><div id="fig2"></div></div>
+  <div class="card fig"><h3>Kraftfordeling og utnyttelse i gruppen <span class="ref">fritt rotasjonssenter</span></h3><p>Kraft (vektor) og utnyttelse for hvert enkelt festemiddel.</p><div id="fig3"></div></div>
+</aside>
+</div>
+
+<footer>
+  Beregningene er porteret fra regnearket «Timber Design-GVA.xlsx» (Timber-Timber / Steel-Timber / Connection Capacity) og kontrollert mot regnearkets verdier.
+  Verktøyet er et hjelpemiddel – resultater skal kontrolleres av ansvarlig ingeniør.
+</footer>
+
+<script src="materials.js"></script>
+<script src="calc.js"></script>
+<script src="figures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fritid</title>
+<meta name="description" content="Appene jeg har laget til fritiden.">
+<meta name="theme-color" content="#e6ecea">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../oppgang.css">
+</head>
+<body>
+<main>
+  <div class="hilsen">
+    <h1>Fritid</h1>
+    <p class="svar">Ring på den appen du vil ha.</p>
+    <a class="tilbake" href="../">← Tilbake</a>
+  </div>
+
+  <nav class="tabla" aria-label="Fritidsapper">
+    <div class="hoyttaler" aria-hidden="true"></div>
+    <ul>
+      <!-- Ny app: kopier en <li>, bytt lenke, bilde og tekst, og fjern det ledige skiltet under. -->
+      <li><a class="rad" href="../dart/">
+        <span class="skilt"><span class="navn">Dartteller</span><span class="om">Poengteller for dart</span></span>
+        <span class="knapp"><img src="../dart/dartikon.png" alt="" width="54" height="54"></span>
+      </a></li>
+      <li><a class="rad" href="../vinbank/">
+        <span class="skilt"><span class="navn">Vinbanken</span><span class="om">Karakterer på vinene du drikker</span></span>
+        <span class="knapp"><img src="../vinbank/ikon.svg" alt="" width="54" height="54"></span>
+      </a></li>
+      <li class="rad ledig" aria-hidden="true"><span class="skilt"></span><span class="knapp"></span></li>
+    </ul>
+  </nav>
+</main>
+</body>
+</html>

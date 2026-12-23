@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skrivebord</title>
+<meta name="description" content="Beregningsverktøy til arbeidsdagen.">
+<meta name="theme-color" content="#2b4a63">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+/* Et skrivebord: fagverk som bakgrunnsbilde, ikoner øverst til venstre og oppgavelinje nederst. */
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2b4a63;color-scheme:dark}
+body{
+  min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto;position:relative;
+  font-family:Bahnschrift,"DIN Alternate","Avenir Next","Roboto",system-ui,sans-serif;color:#fff;
+}
+.fagverk{position:absolute;left:0;right:0;bottom:56px;width:100%;height:min(46vh,420px);stroke:#5f83a0;fill:none;pointer-events:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ikoner{
+  position:relative;list-style:none;align-content:start;
+  display:grid;grid-template-columns:repeat(auto-fill,136px);gap:12px;
+  padding:max(24px,env(safe-area-inset-top)) 20px 24px;
+}
+.ikoner a{
+  display:grid;justify-items:center;gap:10px;padding:14px 6px;border-radius:8px;
+  color:inherit;text-decoration:none;text-align:center;font-size:1.05rem;line-height:1.25;
+}
+.ikoner img{width:68px;height:68px;border-radius:15px;box-shadow:0 3px 10px #10202e66}
+.ikoner a:hover{background:#ffffff24}
+a:focus-visible{outline:3px solid #ffd479;outline-offset:2px}
+.linje{
+  position:relative;background:#16283a;min-height:56px;
+  padding:6px 16px calc(6px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.ut{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:#ffd479;color:#16283a;font-weight:700;text-decoration:none}
+.ut:hover{background:#ffe2a6}
+.tid{text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
+.tid span{display:block;font-size:.9rem;color:#b9cbd9}
+</style>
+</head>
+<body>
+<svg class="fagverk" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" stroke-width="7" stroke-linejoin="round" aria-hidden="true">
+  <path d="M-200 290H1400M-200 290 0 220 600 20l600 200 200 70M200 290V153M400 290V87M600 290V20M800 290V87M1000 290V153M0 290V220M1200 290V220M0 290 200 153M200 290 400 87M400 290 600 20 800 290M800 87l200 203M1000 153l200 137"/>
+</svg>
+<main>
+  <h1>Skrivebord</h1>
+  <ul class="ikoner">
+    <!-- Nytt verktøy: kopier denne <li>-en, og bytt lenke, bilde og navn. -->
+    <li><a href="../treforbindelser/"><img src="../treforbindelser/ikon.svg" alt="">Treforbindelser</a></li>
+  </ul>
+</main>
+<footer class="linje">
+  <a class="ut" href="../">Stemple ut</a>
+  <time class="tid" id="tid"></time>
+</footer>
+<script>
+const tid = document.getElementById('tid');
+function vis(){
+  const n = new Date();
+  const dato = document.createElement('span');
+  dato.textContent = n.toLocaleDateString('nb-NO', {weekday:'long', day:'numeric', month:'long'});
+  tid.replaceChildren(n.toLocaleTimeString('nb-NO', {hour:'2-digit', minute:'2-digit'}), dato);
+}
+vis(); setInterval(vis, 5000);
+</script>
+</body>
+</html>
