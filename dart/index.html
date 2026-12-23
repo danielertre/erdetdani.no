@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dartteller</title>
+<link rel="icon" href="dartikon.png">
+<link rel="apple-touch-icon" href="dartikon.png">
+<meta name="theme-color" content="#10161a">
+<meta name="description" content="Poengteller for dart på norsk. Velg spillere og 501, 301, 201 eller 51, og trykk på dartskiven der hver pil traff, så regnes scoren ut automatisk. Mørk side laget for mobil.">
+<style>
+:root{--bg:#10161a;--card:#1b252b;--line:#2e3d45;--txt:#eef2f0;--dim:#93a5ad;--acc:#f2b63d;--red:#c8372f;--green:#1f8a55}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto}
+[hidden]{display:none!important}
+h1{font-size:1.7rem;margin:8px 0 18px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:18px 0 8px}
+button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.on,button.primary{background:var(--acc);border-color:var(--acc);color:#16120a;font-weight:700}
+button.primary{width:100%;padding:15px;font-size:1.1rem}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.name{display:flex;gap:8px;margin-bottom:8px}
+.name input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+label.check{display:flex;gap:10px;align-items:center;margin:18px 0}
+label.check input{width:20px;height:20px;accent-color:var(--acc)}
+#players{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}
+#players.compact{gap:5px}
+.compact .p{padding:4px 2px;border-radius:9px}
+.compact .p .n{font-size:.75rem}
+.compact .p .s{font-size:1.35rem}
+.compact .p .l{font-size:.65rem;white-space:nowrap}
+.p{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;min-width:0}
+.p.out{opacity:.4}
+.p.done{border-color:var(--green)}
+.p.active{border-color:var(--acc)}
+#phase{text-align:center;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px}
+.p .n{font-size:.85rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p .s{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}
+.p .l{font-size:.75rem;color:var(--dim)}
+#darts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;text-align:center}
+#darts>*{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 2px;font-weight:700;min-height:44px}
+#darts button:disabled{opacity:1}
+#darts .edit{border:2px dashed var(--acc);color:var(--acc)}
+#darts .sum{color:var(--acc)}
+#msg{text-align:center;min-height:1.5em;font-weight:700;color:var(--acc)}
+.boardwrap{position:relative;margin:2px -6px}
+#board{display:block;width:100%;max-height:68vh;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#aim{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:1.5rem;border-radius:12px;padding:4px 18px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px #0008}
+.hint{font-size:.75rem;color:var(--dim);text-align:center;margin:2px 0 8px}
+#next{margin-top:8px}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:var(--dim);text-decoration:underline}
+#fx{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:16px;background:#000c;touch-action:none;user-select:none;-webkit-user-select:none}
+#fx .big{position:relative;font-size:min(16vw,82px);font-weight:900;font-style:italic;line-height:1;text-shadow:0 4px 0 #0009,0 0 30px currentColor;animation:slam .5s cubic-bezier(.2,1.6,.4,1) both, throb .5s .5s ease-in-out infinite alternate}
+#fx .small{position:relative;margin-top:14px;font-size:1.2rem;font-weight:700;color:#fff;animation:rise .4s .3s both}
+#fx::before{content:'';position:absolute;width:200vmax;height:200vmax;background:repeating-conic-gradient(var(--fx) 0 8deg,transparent 8deg 20deg);opacity:.22;animation:spin 8s linear infinite}
+#fx i{position:absolute;top:-20px;width:9px;height:15px;animation:fall linear forwards}
+#fx.bull{--fx:#c8372f} #fx.bull .big{color:#ff5a4f}
+#fx.max{--fx:#f2b63d} #fx.max .big{color:#ffd24a;font-size:min(40vw,190px)}
+#fx.ton{--fx:#3b8dff} #fx.ton .big{color:#6fb4ff}
+#fx.shot{--fx:#1f8a55} #fx.shot .big{color:#4be39a}
+#fx.classic{--fx:#b45cff} #fx.classic .big{color:#ff8ae2;animation:slam .5s cubic-bezier(.2,1.6,.4,1) both, wobble .35s .5s ease-in-out infinite alternate}
+#fx.bust{--fx:#555} #fx.bust .big{color:#ff5a4f;animation:shake .5s 2 both}
+@keyframes slam{from{transform:scale(4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes throb{to{transform:scale(1.08)}}
+@keyframes wobble{from{transform:rotate(-6deg)}to{transform:rotate(6deg) scale(1.08)}}
+@keyframes shake{20%,60%{transform:translateX(-18px) rotate(-3deg)}40%,80%{transform:translateX(18px) rotate(3deg)}}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){#fx::before,#fx .big,#fx .small{animation:none!important}#fx i{display:none}}
+#openStats{width:100%;margin-top:10px}
+#who,#filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#filter button{flex:1;padding:8px 4px}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tiles div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center}
+#tiles b{display:block;font-size:1.4rem}
+#tiles span{font-size:.72rem;color:var(--dim)}
+#statNote,#empty{color:var(--dim);font-size:.85rem;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<section id="setup">
+  <h1>🎯 Dartteller</h1>
+  <h2>Spill fra</h2>
+  <div class="row" id="starts"></div>
+  <h2>Spillere</h2>
+  <div id="names"></div>
+  <button id="add" type="button">+ Legg til spiller</button>
+  <label class="check"><input type="checkbox" id="double"> Må avslutte på dobbel (bullseye teller)</label>
+  <button class="primary" id="start" type="button">Start spillet</button>
+  <button id="openStats" type="button">📊 Statistikk</button>
+  <a class="link" href="../" style="text-align:center">← Til forsiden</a>
+</section>
+
+<section id="stats" hidden>
+  <h1>📊 Statistikk</h1>
+  <div id="who"></div>
+  <div id="filter"></div>
+  <div id="statNote"></div>
+  <div id="tiles"></div>
+  <div id="empty"></div>
+  <button class="link" id="back" type="button">← Tilbake</button>
+</section>
+
+<section id="game" hidden>
+  <div id="phase" hidden></div>
+  <div id="players"></div>
+  <div id="darts"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="boardwrap">
+    <svg id="board" viewBox="-222 -222 444 444" role="img" aria-label="Dartskive"></svg>
+    <div id="aim" hidden></div>
+  </div>
+  <div class="hint">Hold og dra for å sikte, slipp for å registrere</div>
+  <div class="row">
+    <button id="undo" type="button">↶ Angre</button>
+    <button id="miss" type="button">Bom (0)</button>
+  </div>
+  <button class="primary" id="next" type="button"></button>
+  <button class="link" id="quit" type="button">Avslutt spillet</button>
+</section>
+</main>
+<div id="fx" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ORDER = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+// Dobbel- og trippelringen er bredere enn på en ekte skive, så de er lettere å treffe med fingeren
+const R = {bull:15, outer:34, t1:92, t2:122, d1:158, d2:190};
+const KEY = 'dartteller-v1';
+
+let setup = {start:501, names:['',''], double:false};
+let game = null;
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({setup, game})); }catch(e){} }
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d){ setup = d.setup || setup; game = d.game || null; }
+    if(game && !game.order) upgrade(game);
+  }catch(e){}
+}
+// Spill som ble lagret før reglene om runder og utslag
+function upgrade(g){
+  g.order = g.players.map((p,i)=>(g.first+i)%g.players.length);
+  g.pos = g.order.indexOf(g.turn);
+  g.finished = g.over==='win' ? [g.turn] : [];
+  if(g.over==='win') g.over = 'finish';
+  g.playoff = 0;
+  g.history = [];
+}
+
+/* ---------- Oppsett ---------- */
+function renderSetup(){
+  $('starts').replaceChildren(...[501,301,201,51].map(v=>{
+    const b = document.createElement('button');
+    b.type='button'; b.textContent=v; b.className = v===setup.start ? 'on' : '';
+    b.onclick = ()=>{ setup.start=v; save(); renderSetup(); };
+    return b;
+  }));
+  $('names').replaceChildren(...setup.names.map((name,i)=>{
+    const row = document.createElement('div'); row.className='name';
+    const inp = document.createElement('input');
+    inp.value=name; inp.placeholder='Spiller '+(i+1); inp.maxLength=20; inp.autocomplete='off';
+    inp.oninput = ()=>{ setup.names[i]=inp.value; save(); };
+    row.append(inp);
+    if(setup.names.length>1){
+      const x = document.createElement('button');
+      x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Fjern spiller '+(i+1));
+      x.onclick = ()=>{ setup.names.splice(i,1); save(); renderSetup(); };
+      row.append(x);
+    }
+    return row;
+  }));
+  $('add').hidden = setup.names.length>=8;
+  $('double').checked = setup.double;
+}
+$('add').onclick = ()=>{ setup.names.push(''); save(); renderSetup(); $('names').lastChild.querySelector('input').focus(); };
+$('double').onchange = e=>{ setup.double=e.target.checked; save(); };
+
+// Tilfeldig rekkefølge (Fisher–Yates)
+function shuffle(list){
+  const a = [...list];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function newGame(names, start, double){
+  game = {
+    start, double,
+    players: shuffle(names).map(n=>({name:n, score:start, last:null})),
+    order:names.map((n,i)=>i), pos:0, finished:[], playoff:0,
+    turn:0, darts:[], turnStart:start, over:null, history:[],
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,8), t:Date.now(), log:[]
+  };
+  save(); render();
+}
+$('start').onclick = ()=>newGame(setup.names.map((n,i)=>n.trim()||'Spiller '+(i+1)), setup.start, setup.double);
+
+/* ---------- Spillet ---------- */
+function snapshot(){
+  const {history, ...rest} = game;
+  history.push(JSON.stringify(rest));
+  if(history.length>200) history.shift();
+}
+
+function throwDart(dart){
+  if(!game || game.over) return;
+  snapshot();
+  const p = game.players[game.turn];
+  // Fyll den tomme ruta hvis et kast er fjernet for retting
+  const hole = game.darts.indexOf(null);
+  if(hole<0) game.darts.push(dart); else game.darts[hole] = dart;
+  evaluate();
+  if(navigator.vibrate) navigator.vibrate(20);
+  save(); render();
+  celebrate(dart, p.name);
+}
+
+// Regner runden på nytt fra start, pil for pil
+function evaluate(){
+  const p = game.players[game.turn];
+  game.over = null;
+  game.finished = game.finished.filter(i=>i!==game.turn);
+  let left = game.turnStart;
+  for(let i=0;i<game.darts.length;i++){
+    const d = game.darts[i];
+    if(!d){ // venter på ny verdi
+      const rest = game.turnStart - turnSum();
+      p.score = rest<0 ? left : rest;
+      return;
+    }
+    left -= d.points;
+    const bust = left<0 || (game.double && (left===1 || (left===0 && !d.isDouble)));
+    if(bust){ game.darts.length = i+1; p.score = game.turnStart; p.last = 0; game.over='bust'; return; }
+    if(left===0){ game.darts.length = i+1; p.score = 0; p.last = turnSum(); game.over='finish'; game.finished.push(game.turn); return; }
+  }
+  p.score = left;
+  if(game.darts.length===3){ p.last = turnSum(); game.over='turn'; }
+}
+
+// Trykk på et kast for å fjerne det og velge på nytt
+function correct(i){
+  if(!game.darts[i]) return;
+  snapshot();
+  game.darts[i] = null;
+  evaluate();
+  save(); render();
+}
+
+/* ---------- Animasjoner ---------- */
+let fxQueue = [], fxTimer = null;
+function celebrate(dart, name){
+  const list = [], sum = turnSum();
+  const labels = game.darts.map(d=>d.label).sort().join();
+  if(game.over==='bust') list.push(['bust','BUST!',name+' gikk over']);
+  else{
+    if(dart.label==='Bull') list.push(['bull','BULLSEYE!','50 poeng']);
+    if(game.over==='finish') list.push(['shot','GAME SHOT!',name+' er i mål']);
+    else if(game.over==='turn'){
+      if(sum===180) list.push(['max','180!','ONE HUNDRED AND EIGHTY!']);
+      else if(labels==='1,20,5') list.push(['classic','CLASSIC!','20 · 5 · 1 = 26']);
+      else if(sum>=100) list.push(['ton',sum+'!',sum>=140?'Monsterrunde!':'Ton+']);
+    }
+  }
+  fxQueue = list;
+  nextFx();
+}
+function nextFx(){
+  clearTimeout(fxTimer);
+  const box = $('fx'), item = fxQueue.shift();
+  box.replaceChildren();
+  box.hidden = !item;
+  if(!item) return;
+  const [type, big, small] = item;
+  box.className = type;
+  for(const [cls,text] of [['big',big],['small',small]]){
+    const d = document.createElement('div'); d.className=cls; d.textContent=text; box.append(d);
+  }
+  if(type!=='bust'){
+    const colors = ['#f2b63d','#ff5a4f','#4be39a','#6fb4ff','#ff8ae2','#fff'];
+    for(let i=0;i<(type==='max'?90:45);i++){
+      const c = document.createElement('i');
+      c.style.cssText = `left:${Math.random()*100}%;background:${colors[i%colors.length]};animation-duration:${1.2+Math.random()*1.3}s;animation-delay:${Math.random()*.6}s`;
+      box.append(c);
+    }
+  }
+  if(navigator.vibrate) navigator.vibrate(type==='max'?[100,60,100,60,300]:[80,50,80]);
+  fxTimer = setTimeout(nextFx, type==='max'?3500:2200);
+}
+// pointerdown, ikke click: trykket som traff skiven skal ikke også lukke animasjonen
+$('fx').addEventListener('pointerdown', e=>{ e.preventDefault(); nextFx(); });
+const turnSum = ()=>game.darts.reduce((a,d)=>a+(d?d.points:0),0);
+
+// Avgjøres først når sistemann i runden har kastet, så alle får like mange kast
+function result(){
+  if(!game.over || game.pos<game.order.length-1 || !game.finished.length) return null;
+  return game.finished.length===1 ? 'win' : 'playoff';
+}
+// Har noen kommet til 0, er de som har kastet i runden uten å klare det ute
+function isOut(i){
+  const at = game.order.indexOf(i);
+  if(at<0) return true;
+  const thrown = at<game.pos || (at===game.pos && !!game.over);
+  return game.finished.length>0 && thrown && !game.finished.includes(i);
+}
+
+$('undo').onclick = ()=>{
+  if(!game.history.length) return;
+  const history = game.history;
+  game = {...JSON.parse(history.pop()), history};
+  save(); render();
+};
+$('miss').onclick = ()=>throwDart({label:'Bom', points:0, isDouble:false});
+
+$('next').onclick = ()=>{
+  const res = result();
+  if(res==='win'){
+    newGame(game.players.map(p=>p.name), game.start, game.double);
+    return;
+  }
+  snapshot();
+  if(game.log) game.log.push(turnRecord());
+  if(res==='playoff'){
+    game.order = game.finished; game.finished = []; game.pos = 0; game.playoff++;
+    for(const i of game.order){ game.players[i].score = 51; game.players[i].last = null; }
+  }else{
+    game.pos = (game.pos+1)%game.order.length;
+  }
+  game.turn = game.order[game.pos];
+  game.darts = []; game.over=null;
+  game.turnStart = game.players[game.turn].score;
+  save(); render();
+};
+
+// To trykk på rad for å avslutte, siden siden ikke kan vise en bekreftelsesboks
+let quitArmed = null;
+function disarmQuit(){ clearTimeout(quitArmed); quitArmed=null; $('quit').textContent='Avslutt spillet'; }
+$('quit').onclick = ()=>{
+  if(!quitArmed && result()!=='win'){
+    $('quit').textContent='Trykk en gang til for å avslutte';
+    quitArmed = setTimeout(disarmQuit, 3000);
+    return;
+  }
+  disarmQuit(); game=null; save(); render();
+};
+
+function render(){
+  syncStats();
+  $('setup').hidden = !!game || showStats;
+  $('stats').hidden = !!game || !showStats;
+  $('game').hidden = !game;
+  if(!game){ if(showStats) renderStats(); else renderSetup(); return; }
+  const p = game.players[game.turn], res = result();
+  $('phase').hidden = !game.playoff;
+  $('phase').textContent = 'Utslagsrunde'+(game.playoff>1?' '+game.playoff:'')+' · fra 51';
+  // Opptil 5 på én linje, 6 deles i 3 + 3, 7–8 får 4 per linje
+  const count = game.players.length;
+  $('players').style.setProperty('--cols', count<=5 ? count : count===6 ? 3 : 4);
+  $('players').classList.toggle('compact', count>=4);
+  $('players').replaceChildren(...game.players.map((pl,i)=>{
+    const out = isOut(i), done = game.finished.includes(i);
+    const el = document.createElement('div'); el.className = 'p'+(out?' out':'')+(done?' done':'')+(i===game.turn?' active':'');
+    for(const [cls,text] of [['n',pl.name],['s',pl.score],['l', out?'ute':done?'i mål ✓':pl.last===null?'–':'sist: '+pl.last]]){
+      const d = document.createElement('div'); d.className=cls; d.textContent=text; el.append(d);
+    }
+    return el;
+  }));
+  $('darts').replaceChildren(...[0,1,2,null].map(i=>{
+    if(i===null){
+      const d = document.createElement('div');
+      d.className='sum'; d.textContent = '= '+(game.over==='bust'?0:turnSum());
+      return d;
+    }
+    const b = document.createElement('button'), dart = game.darts[i];
+    b.type='button';
+    b.textContent = dart ? dart.label : dart===null ? '?' : '·';
+    if(dart===null) b.className='edit';
+    if(dart){ b.setAttribute('aria-label','Rett pil '+(i+1)+': '+dart.label); b.onclick = ()=>correct(i); }
+    else b.disabled = true;
+    return b;
+  }));
+  const hole = game.darts.indexOf(null);
+  const turnMsg =
+    hole>=0 && !game.over ? 'Velg ny verdi for pil '+(hole+1) :
+    game.over==='finish' ? p.name+' er i mål!' :
+    game.over==='bust' ? 'Bust! '+p.name+' står igjen på '+p.score :
+    game.over==='turn' ? 'Ferdig. Trykk på et kast for å rette det' :
+    p.name+' kaster'+(game.finished.length?' · må i mål for å bli med':'');
+  $('msg').textContent =
+    res==='win' ? '🏆 '+game.players[game.finished[0]].name+' vinner!' :
+    res==='playoff' ? game.finished.map(i=>game.players[i].name).join(' og ')+' til utslagsrunde!' :
+    turnMsg;
+  $('next').hidden = !game.over;
+  $('next').textContent =
+    res==='win' ? 'Spill igjen' :
+    res==='playoff' ? 'Start utslagsrunde fra 51 →' :
+    'Neste: '+game.players[game.order[(game.pos+1)%game.order.length]].name+' →';
+  $('miss').disabled = !!game.over;
+  $('undo').disabled = !game.history.length;
+}
+
+/* ---------- Skiven ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const board = $('board');
+function el(tag, attrs){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  board.append(e); return e;
+}
+// Vinkel 0 er rett opp, med klokken
+const xy = (r,a)=>[r*Math.sin(a), -r*Math.cos(a)];
+function wedge(r1,r2,i){
+  const a = (i*18-9)*Math.PI/180, b = (i*18+9)*Math.PI/180;
+  return `M${xy(r2,a)}A${r2} ${r2} 0 0 1 ${xy(r2,b)}L${xy(r1,b)}A${r1} ${r1} 0 0 0 ${xy(r1,a)}Z`;
+}
+function drawBoard(){
+  el('circle',{r:221, fill:'#050708'});
+  ORDER.forEach((n,i)=>{
+    const odd = i%2;
+    const single = odd ? '#efe3c2' : '#161616', ring = odd ? '#1f8a55' : '#c8372f';
+    for(const [r1,r2,fill] of [[R.outer,R.t1,single],[R.t1,R.t2,ring],[R.t2,R.d1,single],[R.d1,R.d2,ring]])
+      el('path',{d:wedge(r1,r2,i), fill, stroke:'#9aa', 'stroke-width':.8});
+    const [x,y] = xy(206, i*18*Math.PI/180);
+    el('text',{x, y, fill:'#fff', 'font-size':22, 'font-weight':700, 'text-anchor':'middle', 'dominant-baseline':'central'}).textContent = n;
+  });
+  el('circle',{r:R.outer, fill:'#1f8a55', stroke:'#9aa', 'stroke-width':.8});
+  el('circle',{r:R.bull, fill:'#c8372f', stroke:'#9aa', 'stroke-width':.8});
+}
+
+function hit(x,y){
+  const r = Math.hypot(x,y);
+  if(r<=R.bull)  return {label:'Bull', points:50, isDouble:true};
+  if(r<=R.outer) return {label:'25', points:25, isDouble:false};
+  if(r>R.d2)     return {label:'Bom', points:0, isDouble:false};
+  const deg = (Math.atan2(x,-y)*180/Math.PI+360)%360;
+  const n = ORDER[Math.floor((deg+9)/18)%20];
+  if(r>R.d1) return {label:'D'+n, points:2*n, isDouble:true};
+  if(r>R.t1 && r<=R.t2) return {label:'T'+n, points:3*n, isDouble:false};
+  return {label:String(n), points:n, isDouble:false};
+}
+
+let aimId = null, marker = null;
+function point(e){
+  return new DOMPoint(e.clientX, e.clientY).matrixTransform(board.getScreenCTM().inverse());
+}
+function aim(e){
+  const pt = point(e), d = hit(pt.x, pt.y);
+  $('aim').textContent = d.label==='Bom' ? 'Bom' : d.label+'  ·  '+d.points;
+  $('aim').hidden = false;
+  marker.setAttribute('cx',pt.x); marker.setAttribute('cy',pt.y); marker.setAttribute('visibility','visible');
+}
+function stopAim(){ aimId=null; $('aim').hidden=true; marker.setAttribute('visibility','hidden'); }
+
+drawBoard();
+marker = el('circle',{r:6, fill:'#3bd1ff', stroke:'#fff', 'stroke-width':2, visibility:'hidden', 'pointer-events':'none'});
+board.addEventListener('pointerdown', e=>{
+  if(aimId!==null || !game || game.over) return;
+  e.preventDefault(); aimId=e.pointerId; board.setPointerCapture(aimId); aim(e);
+});
+board.addEventListener('pointermove', e=>{ if(e.pointerId===aimId) aim(e); });
+board.addEventListener('pointerup', e=>{
+  if(e.pointerId!==aimId) return;
+  const pt = point(e); stopAim(); throwDart(hit(pt.x, pt.y));
+});
+board.addEventListener('pointercancel', stopAim);
+
+
+/* ---------- Statistikk ---------- */
+// Ferdige spill lagres i appens database, med en kopi i nettleseren i tilfelle nettet er borte
+const SKEY = 'dartteller-stats-v1';
+let stats = {records:{}, pending:{}};
+try{ stats = JSON.parse(localStorage.getItem(SKEY)) || stats; }catch(e){}
+function saveStats(){ try{ localStorage.setItem(SKEY, JSON.stringify(stats)); }catch(e){} }
+
+let dbPromise = null;
+const getDb = ()=> dbPromise ||= (window.claude?.use ? window.claude.use('db').catch(()=>null) : Promise.resolve(null));
+
+let flushing = false;
+async function flush(){
+  if(flushing) return;
+  flushing = true;
+  try{
+    const db = await getDb();
+    if(!db) return;
+    const tried = new Set();
+    let id;
+    while((id = Object.keys(stats.pending).find(k=>!tried.has(k)))){
+      tried.add(id);
+      const rec = stats.records[id];
+      try{
+        const ref = db.doc('games/'+id);
+        if(rec) await ref.set(rec); else await ref.delete();
+        if(stats.records[id]===rec){ delete stats.pending[id]; saveStats(); }
+        else tried.delete(id);
+      }catch(e){} // blir liggende og prøves igjen senere
+    }
+  }finally{ flushing = false; }
+}
+
+const turnRecord = ()=>({
+  p: game.turn,
+  d: game.darts.filter(Boolean).map(d=>d.label),
+  s: game.over==='bust' ? 0 : turnSum(),
+  b: game.over==='bust',
+  f: game.over==='finish'
+});
+
+// Kalles etter hver endring, så angring etter seier også fjerner spillet fra statistikken
+function syncStats(){
+  if(!game || !game.id) return;
+  const id = game.id;
+  if(result()==='win'){
+    const rec = {
+      t: game.t, start: game.start, double: game.double,
+      players: game.players.map(p=>p.name), winner: game.finished[0],
+      turns: [...game.log, turnRecord()]
+    };
+    if(JSON.stringify(stats.records[id])===JSON.stringify(rec)) return;
+    stats.records[id] = rec;
+  }else{
+    if(!stats.records[id]) return;
+    delete stats.records[id];
+  }
+  stats.pending[id] = 1;
+  saveStats(); flush();
+}
+
+async function fetchGames(){
+  const db = await getDb();
+  if(!db) return null;
+  const all = {};
+  let before = null;
+  for(;;){
+    let q = db.collection('games').orderBy('t','desc').limit(1000);
+    if(before!==null) q = q.where('t','<',before);
+    const snap = await q.get();
+    for(const doc of snap.docs) all[doc.id] = doc.data();
+    if(snap.size<1000) break;
+    before = snap.docs[snap.size-1].data().t;
+  }
+  // Endringer som ikke er sendt ennå
+  for(const id in stats.pending){
+    if(stats.records[id]) all[id] = stats.records[id]; else delete all[id];
+  }
+  return all;
+}
+
+let showStats = false, games = [], statsNote = '', statFilter = 0;
+const valid = g => g && Array.isArray(g.players) && Array.isArray(g.turns);
+const nameKey = n => String(n).trim().toLocaleLowerCase('nb');
+
+async function openStats(){
+  showStats = true;
+  games = Object.values(stats.records).filter(valid);
+  statsNote = 'Henter statistikk …';
+  render();
+  flush();
+  try{
+    const all = await Promise.race([fetchGames(), new Promise((_,no)=>setTimeout(no, 10000))]);
+    if(all){ games = Object.values(all).filter(valid); statsNote = ''; }
+    else statsNote = 'Viser bare spill lagret på denne enheten';
+  }catch(e){
+    statsNote = 'Fikk ikke hentet alt. Viser spill lagret på denne enheten';
+  }
+  if(showStats && !game) renderStats();
+}
+
+function playerStats(key, list){
+  const s = {games:0, contests:0, wins:0, rounds:0, points:0, darts:0, miss:0, bull:0, outer:0, triple:0, double:0,
+             best:0, ton:0, max:0, classic:0, bust:0, checkout:0, hits:{}};
+  for(const g of list){
+    const me = g.players.map((n,i)=>nameKey(n)===key ? i : -1).filter(i=>i>=0);
+    if(!me.length) continue;
+    s.games++;
+    if(g.players.length>1){ s.contests++; if(me.includes(g.winner)) s.wins++; }
+    for(const t of g.turns){
+      if(!me.includes(t.p) || !Array.isArray(t.d)) continue;
+      s.rounds++; s.points += t.s;
+      s.best = Math.max(s.best, t.s);
+      if(t.s===180) s.max++;
+      if(t.s>=100) s.ton++;
+      if(t.b) s.bust++;
+      if(t.f) s.checkout = Math.max(s.checkout, t.s);
+      if(!t.b && !t.f && [...t.d].sort().join()==='1,20,5') s.classic++;
+      for(const l of t.d){
+        s.darts++;
+        if(l==='Bom'){ s.miss++; continue; }
+        if(l==='Bull') s.bull++;
+        else if(l==='25') s.outer++;
+        else if(l[0]==='T') s.triple++;
+        else if(l[0]==='D') s.double++;
+        s.hits[l] = (s.hits[l]||0)+1;
+      }
+    }
+  }
+  return s;
+}
+
+function chip(text, on, click){
+  const b = document.createElement('button');
+  b.type='button'; b.textContent=text; if(on) b.className='on'; b.onclick=click;
+  return b;
+}
+
+function renderStats(){
+  // Standardnavn som «Spiller 1» er ikke en bestemt person
+  const people = new Map();
+  for(const g of games) for(const n of g.players){
+    if(/^Spiller \d+$/.test(n)) continue;
+    const k = nameKey(n), p = people.get(k) || {name:n, count:0};
+    p.count++; people.set(k,p);
+  }
+  const keys = [...people.keys()].sort((a,b)=>people.get(b).count-people.get(a).count);
+  const key = people.has(setup.statPlayer) ? setup.statPlayer : keys[0];
+  $('statNote').textContent = statsNote;
+  $('who').replaceChildren(...keys.map(k=>chip(people.get(k).name, k===key, ()=>{ setup.statPlayer=k; save(); renderStats(); })));
+  $('filter').hidden = !key;
+  $('filter').replaceChildren(...[0,501,301,201,51].map(v=>chip(v||'Alle', v===statFilter, ()=>{ statFilter=v; renderStats(); })));
+  if(!key){
+    $('tiles').replaceChildren();
+    $('empty').textContent = 'Ingen ferdige spill ennå. Spill en runde med navn, så dukker den opp her.';
+    return;
+  }
+  const s = playerStats(key, statFilter ? games.filter(g=>g.start===statFilter) : games);
+  $('empty').textContent = s.games ? '' : 'Ingen spill fra '+statFilter+' ennå.';
+  const num = x => x.toLocaleString('nb-NO', {maximumFractionDigits:1});
+  const pct = (a,b) => b ? num(100*a/b)+' %' : '–';
+  const top = Object.entries(s.hits).sort((a,b)=>b[1]-a[1])[0];
+  const tiles = !s.games ? [] : [
+    ['Antall spill', s.games], ['Seire', s.wins], ['Seiersprosent', pct(s.wins,s.contests)],
+    ['Snitt per runde', s.rounds ? num(s.points/s.rounds) : '–'], ['Beste runde', s.best], ['Høyeste utsjekk', s.checkout||'–'],
+    ['180', s.max], ['Runder 100+', s.ton], ['CLASSIC', s.classic],
+    ['Bullseye', s.bull], ['25-ringen', s.outer], ['Mest truffet', top ? top[0] : '–'],
+    ['Tripler', s.triple], ['Dobler', s.double], ['Bust', s.bust],
+    ['Piler kastet', s.darts], ['Antall bom', s.miss], ['Bomprosent', pct(s.miss,s.darts)]
+  ];
+  $('tiles').replaceChildren(...tiles.map(([label,value])=>{
+    const d = document.createElement('div');
+    for(const [tag,text] of [['b',value],['span',label]]){ const e = document.createElement(tag); e.textContent=text; d.append(e); }
+    return d;
+  }));
+}
+
+$('openStats').onclick = openStats;
+$('back').onclick = ()=>{ showStats=false; render(); };
+
+load(); render(); flush();
+</script>
+</body>
+</html>
