@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logg inn</title>
+<meta name="description" content="Logg inn for å ha dataene dine med deg på alle enheter.">
+<meta name="theme-color" content="#e6ecea">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../oppgang.css">
+<style>
+[hidden]{display:none!important}
+.del,form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-size:1.05rem}
+input{font:inherit;font-size:1.1rem;color:inherit;min-height:48px;width:100%;padding:8px 12px;border-radius:5px;border:1px solid #5d6f6b;background:var(--skilt)}
+button{font:inherit;font-size:1.1rem;font-weight:700;min-height:48px;padding:8px 16px;border-radius:5px;border:1px solid var(--blekk);cursor:pointer;background:var(--skilt);color:var(--blekk)}
+button.hoved{background:var(--blekk);color:#fff}
+button.lenke{background:none;border:0;font-weight:400;font-size:1rem;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:4px}
+button.fare{border-color:#8c1d18;color:#8c1d18}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blekk);outline-offset:3px}
+.eller{text-align:center}
+.liten{font-size:1rem;line-height:1.4}
+.liten a{color:inherit}
+#melding{font-size:1.05rem;line-height:1.4;background:var(--skilt);border-left:5px solid var(--lys);padding:10px 14px;margin-bottom:16px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.epost{overflow-wrap:anywhere;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div class="hilsen">
+    <h1 class="lang" id="tittel">Logg inn</h1>
+    <p class="svar" id="ingress">Da følger dataene dine med på mobil og PC.</p>
+    <a class="tilbake" id="tilbake" href="../">← Tilbake</a>
+  </div>
+  <div class="tabla">
+    <p id="melding" role="status" hidden></p>
+    <p id="venter">Kobler til …</p>
+
+    <div class="del" id="ute" hidden>
+      <button id="google" type="button">Fortsett med Google</button>
+      <p class="eller">eller med e-post</p>
+      <form id="skjema">
+        <label>E-post<input id="epost" type="email" autocomplete="email" required></label>
+        <label>Passord<input id="passord" type="password" autocomplete="current-password" required></label>
+        <button class="hoved" id="send">Logg inn</button>
+      </form>
+      <button class="lenke" id="bytt" type="button">Ny her? Lag bruker</button>
+      <button class="lenke" id="glemt" type="button">Glemt passordet?</button>
+      <p class="liten">Når du lager bruker, lagres e-postadressen din og det du legger inn i appene. <a href="../personvern/">Les om personvern</a></p>
+    </div>
+
+    <div class="del" id="inne" hidden>
+      <p>Logget inn som<br><span class="epost" id="hvem"></span></p>
+      <button class="hoved" id="videre" type="button">Fortsett</button>
+      <button id="ut" type="button">Logg ut</button>
+      <details>
+        <summary>Slett kontoen min</summary>
+        <form id="slett">
+          <p class="liten">Dette sletter brukeren, prosjektene og dartstatistikken din for godt. Det kan ikke angres.</p>
+          <label id="slettPassord">Passord<input id="spass" type="password" autocomplete="current-password"></label>
+          <button class="fare" id="slettKnapp">Slett kontoen og alle data</button>
+        </form>
+      </details>
+      <p class="liten"><a href="../personvern/">Personvern</a></p>
+    </div>
+  </div>
+</main>
+<script type="module">
+import {aktiv, klar} from './konto.js';
+const $ = id => document.getElementById(id);
+const MAL = {hjem:'../', fritid:'../fritid/', jobb:'../jobb/', dart:'../dart/', treforbindelser:'../treforbindelser/'};
+const til = MAL[new URLSearchParams(location.search).get('til')] || '../';
+$('tilbake').href = til;
+const FEIL = {
+  'auth/invalid-credential':'Feil e-post eller passord.', 'auth/wrong-password':'Feil passord.', 'auth/user-not-found':'Feil e-post eller passord.',
+  'auth/email-already-in-use':'E-postadressen er allerede i bruk. Prøv å logge inn i stedet.',
+  'auth/invalid-email':'Sjekk at e-postadressen er riktig skrevet.', 'auth/weak-password':'Velg et sterkere passord, med minst 8 tegn.',
+  'auth/password-does-not-meet-requirements':'Velg et sterkere passord.',
+  'auth/too-many-requests':'For mange forsøk. Vent litt og prøv igjen.', 'auth/network-request-failed':'Får ikke kontakt. Sjekk nettet og prøv igjen.',
+  'auth/popup-blocked':'Nettleseren stoppet Google-vinduet. Tillat vinduer fra denne siden og prøv igjen.',
+  'auth/user-mismatch':'Du valgte en annen Google-konto enn den du er logget inn med.',
+  'auth/unauthorized-domain':'Innlogging er ikke åpnet for denne adressen ennå.', 'auth/operation-not-allowed':'Denne innloggingsmåten er ikke slått på ennå.'
+};
+const si = t => { $('melding').textContent = t; $('melding').hidden = !t; };
+let k, ny = false;
+
+async function gjor(knapp, fn){
+  si(''); knapp.disabled = true;
+  try { await fn(); }
+  catch(e){ if (!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e?.code)) { console.error(e); si(FEIL[e?.code] || 'Noe gikk galt. Prøv igjen.'); } }
+  finally { knapp.disabled = false; }
+}
+function modus(){
+  $('tittel').textContent = ny ? 'Lag bruker' : 'Logg inn';
+  $('send').textContent = ny ? 'Lag bruker' : 'Logg inn';
+  $('bytt').textContent = ny ? 'Har du bruker? Logg inn' : 'Ny her? Lag bruker';
+  $('passord').autocomplete = ny ? 'new-password' : 'current-password';
+  if (ny) $('passord').minLength = 8; else $('passord').removeAttribute('minlength');
+  $('glemt').hidden = ny; si('');
+}
+function vis(){
+  const u = k.bruker;
+  $('venter').hidden = true; $('ute').hidden = !!u; $('inne').hidden = !u;
+  if (!u) return modus();
+  $('tittel').textContent = 'Min konto'; $('ingress').hidden = true;
+  $('hvem').textContent = u.email || u.displayName || 'ukjent';
+  $('slettPassord').hidden = !k.harPassord(); $('spass').required = k.harPassord();
+}
+const videre = () => { location.href = til; };
+
+$('bytt').onclick = () => { ny = !ny; modus(); };
+$('google').onclick = () => gjor($('google'), async () => { await k.google(); videre(); });
+$('skjema').onsubmit = e => { e.preventDefault(); gjor($('send'), async () => { await (ny ? k.lagBruker : k.loggInn)($('epost').value.trim(), $('passord').value); videre(); }); };
+$('glemt').onclick = () => gjor($('glemt'), async () => {
+  if (!$('epost').value.trim() || !$('epost').checkValidity()) { si('Skriv inn e-postadressen din først.'); $('epost').focus(); return; }
+  await k.glemt($('epost').value.trim()); si('Har adressen en bruker, kommer det snart en e-post med lenke til nytt passord. Sjekk også søppelposten.');
+});
+$('videre').onclick = videre;
+$('ut').onclick = () => gjor($('ut'), async () => {
+  if (!await k.altSendt() && !confirm('Noe er ikke lagret på kontoen ennå, og går tapt hvis du logger ut nå. Logge ut likevel?')) return;
+  await k.loggUt(); location.href = '../';
+});
+$('slett').onsubmit = e => { e.preventDefault(); gjor($('slettKnapp'), async () => {
+  if (!confirm('Slette kontoen og alle dataene dine for godt?')) return;
+  await k.slettKonto(k.harPassord() ? $('spass').value : null); location.href = '../';
+}); };
+
+if (!aktiv) { $('venter').textContent = 'Innlogging er ikke klar ennå. Appene kan brukes uten.'; }
+else klar.then(x => { k = x; vis(); }, () => { $('venter').textContent = 'Får ikke kontakt med innloggingen. Sjekk nettet, og last siden på nytt.'; });
+</script>
+</body>
+</html>

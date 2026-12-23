@@ -15,6 +15,7 @@
     <h1 class="lang">Ta deg et glass og ha det litt gøy da vel!</h1>
     <p class="svar">Ring på den appen du vil ha.</p>
     <a class="tilbake" href="../">← Tilbake</a>
+    <a class="tilbake" id="konto" href="../konto/?til=fritid" hidden style="margin-left:20px">Logg inn</a>
   </div>
 
   <nav class="tabla" aria-label="Fritidsapper">
@@ -25,13 +26,13 @@
         <span class="skilt"><span class="navn">Dartteller</span><span class="om">Blir det 180 i dag?</span></span>
         <span class="knapp"><img src="../dart/dartikon.png" alt="" width="54" height="54"></span>
       </a></li>
-      <li><a class="rad" href="../vinbank/">
-        <span class="skilt"><span class="navn">Vinbanken</span><span class="om">Utforsk verdens viner</span></span>
-        <span class="knapp"><img src="../vinbank/ikon.svg" alt="" width="54" height="54"></span>
-      </a></li>
       <li class="rad ledig" aria-hidden="true"><span class="skilt"></span><span class="knapp"></span></li>
     </ul>
   </nav>
 </main>
+<script type="module">
+import {aktiv, klar} from '../konto/konto.js';
+if (aktiv) { const a = document.getElementById('konto'); a.hidden = false; const k = await klar; if (k.bruker) a.textContent = 'Min konto'; }
+</script>
 </body>
 </html>

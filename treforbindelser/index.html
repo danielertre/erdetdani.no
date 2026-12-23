@@ -20,6 +20,7 @@
       <div class="field"><label for="pNo">Prosjektnummer</label><input class="solo in" id="pNo" style="border:1px solid #c8d0d9;border-radius:8px" required placeholder="f.eks. 12345-66"></div>
       <div class="field"><label for="pInit">Utførendes initialer</label><input class="solo in" id="pInit" style="border:1px solid #c8d0d9;border-radius:8px" required maxlength="8" placeholder="f.eks. DE"></div>
     </div>
+    <div class="kontovalg" id="projKonto" hidden></div>
     <div class="err" id="projErr" hidden>Alle tre feltene må fylles ut.</div>
     <div class="actions"><button type="button" class="btn" id="projCancel" hidden>Avbryt</button><button class="btn primary" type="submit">Start beregning →</button></div>
   </form>
@@ -40,6 +41,7 @@
 <div class="wrap">
 <!-- ================= VENSTRE: inndata og resultat ================= -->
 <main class="main">
+  <div class="card kontovalg" id="projBar" hidden></div>
 
   <!-- 1 -->
   <details class="card" open id="sec1">

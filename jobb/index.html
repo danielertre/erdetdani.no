@@ -36,8 +36,12 @@ a:focus-visible{outline:3px solid #ffd479;outline-offset:2px}
 }
 .ut{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:#ffd479;color:#16283a;font-weight:700;text-decoration:none}
 .ut:hover{background:#ffe2a6}
+[hidden]{display:none!important}
+.inn{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:4px;margin-right:auto}
 .tid{text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
 .tid span{display:block;font-size:.9rem;color:#b9cbd9}
+.ut,.inn{white-space:nowrap}
+@media (max-width:480px){.tid span{display:none}}
 </style>
 </head>
 <body>
@@ -53,6 +57,7 @@ a:focus-visible{outline:3px solid #ffd479;outline-offset:2px}
 </main>
 <footer class="linje">
   <a class="ut" href="../">Stemple ut</a>
+  <a class="inn" id="konto" href="../konto/?til=jobb" hidden>Logg inn</a>
   <time class="tid" id="tid"></time>
 </footer>
 <script>
@@ -64,6 +69,10 @@ function vis(){
   tid.replaceChildren(n.toLocaleTimeString('nb-NO', {hour:'2-digit', minute:'2-digit'}), dato);
 }
 vis(); setInterval(vis, 5000);
+</script>
+<script type="module">
+import {aktiv, klar} from '../konto/konto.js';
+if (aktiv) { const a = document.getElementById('konto'); a.hidden = false; const k = await klar; if (k.bruker) a.textContent = 'Min konto'; }
 </script>
 </body>
 </html>

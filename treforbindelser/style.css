@@ -184,11 +184,19 @@ td.expr { font-family: var(--mono); font-size: 12px; color: #4a5a6e; text-align:
 .placeholder { text-align: center; padding: 34px 20px; color: var(--muted); }
 footer { max-width: 1480px; margin: 0 auto; padding: 0 22px 30px; color: var(--muted); font-size: 12.5px; }
 
+/* ---------- prosjekter på konto ---------- */
+.kontovalg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#projBar { padding: 12px 18px; }
+.modal #projKonto { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.kontovalg label { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 0; }
+.kontovalg select { font: inherit; flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; }
+.kontovalg .status { color: var(--muted); font-size: 13px; }
+
 /* ---------- utskrift ---------- */
 @media print {
   body { background: #fff; font-size: 11.5px; }
   .topbar { position: static; background: #fff; color: #000; box-shadow: none; border-bottom: 2px solid #000; }
-  .topbar .btn, .modal { display: none !important; }
+  .topbar .btn, .modal, #projBar { display: none !important; }
   .chip { background: #eee; color: #000; }
   .wrap { grid-template-columns: 1fr; padding: 8px; }
   .side { position: static; max-height: none; overflow: visible; page-break-inside: avoid; }

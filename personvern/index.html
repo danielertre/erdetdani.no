@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personvern</title>
+<meta name="description" content="Hva erdetdani.no lagrer om deg, og hvordan du sletter det.">
+<meta name="theme-color" content="#e6ecea">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../oppgang.css">
+<style>
+html,body{background:var(--vegg)}
+body{display:block}
+main{display:block;max-width:660px;font-size:1.15rem;line-height:1.55}
+h1{font-size:clamp(2.5rem,8vw,4rem)}
+h2{font-size:1.5rem;line-height:1.2;margin:32px 0 8px}
+p+p,ul{margin-top:10px}
+ul{list-style:disc;padding-left:1.2em;gap:6px}
+main a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <a class="tilbake" href="../konto/">← Til kontoen</a>
+  <h1>Personvern</h1>
+  <p style="margin-top:16px">erdetdani.no er en privat hobbyside. Daniel, som eier siden, er ansvarlig for opplysningene som lagres.</p>
+
+  <h2>Uten bruker</h2>
+  <p>Det du legger inn i appene, lagres bare i din egen nettleser. Daniel kan ikke se det.</p>
+
+  <h2>Med bruker</h2>
+  <p>Dette lagres på kontoen din, så du kan bruke appene på flere enheter:</p>
+  <ul>
+    <li>E-postadressen din. Logger du inn med Google, også navnet og profilbildet fra Google-kontoen.</li>
+    <li>Tidspunkt for innlogging og IP-adresse, som innloggingstjenesten bruker til sikkerhet.</li>
+    <li>Dartteller: ferdige spill med spillernavn og kast.</li>
+    <li>Treforbindelser: prosjektnavn, prosjektnummer, initialer og det du legger inn i beregningene.</li>
+  </ul>
+  <p>Opplysningene brukes bare til å gi deg disse funksjonene, og lagres fordi du har bedt om en bruker. De selges ikke og brukes ikke til reklame. Andre brukere kan ikke se dem. Daniel har teknisk tilgang til databasen som eier av siden.</p>
+  <p>Skriver du inn navn på andre, for eksempel medspillere i dart, bør de vite om det.</p>
+
+  <h2>Hvor det lagres</h2>
+  <p>Innlogging og database leveres av Firebase fra Google. Innloggingsopplysningene kan behandles i USA. Siden ligger på GitHub Pages, som registrerer IP-adresser av sikkerhetshensyn.</p>
+
+  <h2>Hvor lenge</h2>
+  <p>Til du sletter det. Under <a href="../konto/">Min konto</a> kan du slette brukeren og alle dataene dine når du vil. Det kan ta litt tid før de også er borte fra Googles sikkerhetskopier.</p>
+
+  <h2>Rettighetene dine</h2>
+  <p>Du kan be om innsyn, retting, sletting eller en kopi av opplysningene dine. <span id="kontakt"></span> Du kan også klage til <a href="https://www.datatilsynet.no/">Datatilsynet</a>.</p>
+</main>
+<script type="module">
+import {kontakt} from '../konto/firebase-config.js';
+if (kontakt) document.getElementById('kontakt').textContent = 'Ta kontakt på ' + kontakt + '.';
+</script>
+</body>
+</html>

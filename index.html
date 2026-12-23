@@ -18,7 +18,16 @@
       <a class="knapp" href="jobb/">Ja</a>
       <a class="knapp" href="fritid/">Nei</a>
     </div>
+    <a class="skilt konto" id="konto" href="konto/?til=hjem" hidden><span class="navn">Logg inn</span><span class="om">Frivillig. Lagrer prosjekter og dart.</span></a>
   </div>
 </main>
+<script type="module">
+import {aktiv, klar} from './konto/konto.js';
+if (aktiv) {
+  const a = document.getElementById('konto'); a.hidden = false;
+  const k = await klar;
+  if (k.bruker) { a.children[0].textContent = 'Min konto'; a.children[1].textContent = k.bruker.email || k.bruker.displayName || 'Logget inn'; }
+}
+</script>
 </body>
 </html>

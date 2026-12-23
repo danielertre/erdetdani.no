@@ -23,17 +23,21 @@
   };
 
   /* ------------------------------ state ------------------------------ */
-  var S = load();
+  var key = KEY;            // egen nøkkel per bruker når man er innlogget
+  var S = load(KEY);
   function today() { return new Date().toLocaleDateString('nb-NO'); }
   function freshState() { return { proj: { name: '', no: '', init: '', date: '' }, conn: null, inp: null, ok: false }; }
-  function load() {
-    try { var j = localStorage.getItem(KEY); if (j) { var o = JSON.parse(j); if (o && o.proj) return o; } } catch (e) { /* ingen lagring */ }
+  function load(k) {
+    try { var j = localStorage.getItem(k); if (j) { var o = JSON.parse(j); if (o && o.proj) return o; } } catch (e) { /* ingen lagring */ }
     return freshState();
   }
   var saveT = null;
+  function store() { try { localStorage.setItem(key, JSON.stringify(S)); } catch (e) { /* ignorer */ } }
   function save() {
+    S.endret = Date.now();
     clearTimeout(saveT);
-    saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignorer */ } }, 150);
+    saveT = setTimeout(store, 150);
+    saveKonto();
   }
   function setConn(c) {
     var keepLoads = S.inp ? S.inp.loads : null;
@@ -139,11 +143,11 @@
         if (S.conn) { var s2 = $('#sec2'); if (s2) setTimeout(function () { s2.scrollIntoView({ block: 'start' }); }, 30); }
       });
     });
-    $('#btnProj').addEventListener('click', function () { openProj(true); });
+    $('#btnProj').addEventListener('click', function () { nytt = false; openProj(true); });
     $('#btnPrint').addEventListener('click', function () { window.print(); });
     $('#btnReset').addEventListener('click', function () {
       if (!confirm('Nullstille alle inndata? Prosjektopplysningene beholdes.')) return;
-      var p = S.proj; S = freshState(); S.proj = p; S.ok = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* */ }
+      var g = S; S = freshState(); S.proj = g.proj; S.id = g.id; S.synk = g.synk; S.ok = true; save();
       fillSubs(); update();
     });
     window.addEventListener('beforeprint', function () { $$('details').forEach(function (d) { d._was = d.open; d.open = true; }); });
@@ -153,13 +157,17 @@
       e.preventDefault();
       var n = $('#pName').value.trim(), no = $('#pNo').value.trim(), ini = $('#pInit').value.trim();
       if (!n || !no || !ini) { $('#projErr').hidden = false; return; }
+      if (nytt) { sendKonto(); S = freshState(); nytt = false; }
       S.proj = { name: n, no: no, init: ini.toUpperCase(), date: S.proj.date || today() };
-      S.ok = true; $('#projModal').hidden = true; $('#projErr').hidden = true; update(); save();
+      S.id = S.id || nyId();
+      S.ok = true; $('#projModal').hidden = true; $('#projErr').hidden = true; save(); show();
     });
-    $('#projCancel').addEventListener('click', function () { $('#projModal').hidden = true; });
+    $('#projCancel').addEventListener('click', function () { nytt = false; $('#projModal').hidden = true; });
+    bindKonto();
   }
   function openProj(canCancel) {
-    $('#pName').value = S.proj.name; $('#pNo').value = S.proj.no; $('#pInit').value = S.proj.init;
+    $('#pName').value = nytt ? '' : S.proj.name; $('#pNo').value = nytt ? '' : S.proj.no; $('#pInit').value = S.proj.init;
+    renderKonto();
     $('#projCancel').hidden = !canCancel; $('#projModal').hidden = false; $('#projErr').hidden = true;
     setTimeout(function () { $('#pName').focus(); }, 30);
   }
@@ -424,6 +432,100 @@
     return h;
   }
 
+  /* ------------------------- prosjekter på konto ------------------------- */
+  // Innlogget: hvert prosjekt lagres automatisk på kontoen. S.endret avgjør hvilken utgave som er nyest.
+  var konto = null, lager = null, prosjekter = {}, nytt = false, kontoT = null, status = '';
+  function nyId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function navn(p) { return p.proj.name + ' (' + p.proj.no + ')'; }
+  function saveKonto() {
+    if (!lager || !S.ok || !S.id) return;
+    clearTimeout(kontoT); kontoT = setTimeout(sendKonto, 1200);
+    if (status !== 'Lagrer …') { status = 'Lagrer …'; renderStatus(); }
+  }
+  /* Sender ventende endringer med en gang. Må kalles før S byttes ut. */
+  function sendKonto() {
+    if (!kontoT || !lager) return;
+    clearTimeout(kontoT); kontoT = null;
+    var p = S;
+    prosjekter[p.id] = JSON.parse(JSON.stringify(p));
+    lager.lagre(p.id, p).then(function () {
+      p.synk = true; if (p === S) { store(); if (!kontoT) { status = 'Lagret på kontoen'; renderStatus(); } }
+    }, function () { status = 'Kunne ikke lagre på kontoen'; renderStatus(); });
+  }
+  function apne(id) {
+    if (!prosjekter[id]) return;
+    sendKonto(); nytt = false;
+    S = JSON.parse(JSON.stringify(prosjekter[id])); S.synk = true; status = 'Lagret på kontoen';
+    store(); show();
+  }
+  function renderStatus() { var el = $('#projBar .status'); if (el) el.textContent = status; }
+  function renderKonto() {
+    var bar = $('#projBar'), modal = $('#projKonto');
+    bar.hidden = modal.hidden = !konto;
+    if (!konto) return;
+    if (konto !== 'inne') {
+      bar.innerHTML = modal.innerHTML = konto === 'feil' ? '<span>Får ikke kontakt med innloggingen. Prosjektet lagres bare på denne enheten.</span>'
+        : '<span><a href="../konto/?til=treforbindelser">Logg inn</a> for å lagre flere prosjekter og åpne dem på andre enheter.</span>';
+      return;
+    }
+    var ids = Object.keys(prosjekter).sort(function (a, b) { return (prosjekter[b].endret || 0) - (prosjekter[a].endret || 0); });
+    var velg = function (tom) {
+      return '<label>' + (tom ? 'Åpne lagret' : 'Prosjekt') + '<select data-apne>' + (tom ? '<option value="">Velg prosjekt …</option>' : '') +
+        ids.map(function (id) { return '<option value="' + esc(id).replace(/"/g, '&quot;') + '"' + (!tom && id === S.id ? ' selected' : '') + '>' + esc(navn(prosjekter[id])) + '</option>'; }).join('') + '</select></label>';
+    };
+    var gammelt = load(KEY);
+    var hent = gammelt.ok ? '<button type="button" class="btn" data-hent>Legg «' + esc(gammelt.proj.name) + '» fra denne enheten på kontoen</button>' : '';
+    bar.innerHTML = (ids.length ? velg(!prosjekter[S.id]) : '') + '<button type="button" class="btn" data-nytt>Nytt prosjekt</button>' +
+      (S.ok ? '<button type="button" class="btn" data-slett>Slett</button>' : '') + hent + '<span class="status" role="status">' + esc(status) + '</span>';
+    modal.innerHTML = (!S.ok && ids.length ? velg(true) : '') + (S.ok ? '' : hent);
+    modal.hidden = !modal.innerHTML;
+  }
+  function bindKonto() {
+    document.addEventListener('change', function (e) { if (e.target.hasAttribute('data-apne')) apne(e.target.value); });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nytt],[data-slett],[data-hent]'); if (!b) return;
+      if (b.hasAttribute('data-nytt')) { nytt = true; openProj(true); }
+      else if (b.hasAttribute('data-slett')) {
+        if (!confirm('Slette «' + S.proj.name + '» for godt?')) return;
+        clearTimeout(kontoT); kontoT = null;
+        var g = S; delete prosjekter[g.id]; status = '';
+        lager.slett(g.id).catch(function () { status = 'Kunne ikke slette prosjektet'; renderStatus(); });
+        S = freshState(); store(); show();
+      } else {
+        var gammelt = load(KEY); if (!gammelt.ok) return;
+        sendKonto(); nytt = false;
+        S = gammelt; S.id = S.id || nyId(); S.synk = false; save(); store();
+        localStorage.removeItem(KEY); sendKonto(); show();
+      }
+    });
+    window.addEventListener('pagehide', function () { store(); sendKonto(); });
+  }
+  async function kobleKonto() {
+    var m = await import('../konto/konto.js');
+    if (!m.aktiv) return;
+    konto = 'ute'; renderKonto();
+    var k = await m.klar;
+    if (!k.bruker) return;
+    clearTimeout(saveT); store();
+    key = KEY + '.' + k.bruker.uid;
+    S = load(key); konto = 'inne'; lager = k.lager('prosjekter'); show();
+    lager.folg(function (snap) {
+      prosjekter = {};
+      snap.docs.forEach(function (d) { var p = d.data(); if (p && p.proj) { p.id = d.id; prosjekter[d.id] = p; } });
+      if (S.ok && S.id) {
+        var p = prosjekter[S.id];
+        if (p && (p.endret || 0) > (S.endret || 0)) return apne(S.id);                 // endret på en annen enhet
+        if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites && !kontoT) {
+          if (!p && S.synk) { S = freshState(); status = ''; store(); return show(); }   // slettet på en annen enhet
+          if (!p || (p.endret || 0) < (S.endret || 0)) { kontoT = 1; sendKonto(); }
+          else { S.synk = true; status = 'Lagret på kontoen'; }
+        }
+      }
+      if (document.activeElement && document.activeElement.hasAttribute('data-apne')) return;   // ikke bytt ut en åpen liste
+      renderKonto();
+    }, function () { lager = null; konto = 'feil'; renderKonto(); });
+  }
+
   /* ------------------------------ oppstart ------------------------------ */
   function renderMatChips() {
     if (!S.inp) { $('#chips1').innerHTML = $('#chips2').innerHTML = ''; return; }
@@ -433,12 +535,18 @@
   function start() {
     initStatic();
     bindAll();
-    if (S.conn && S.inp) { fillSubs(); syncInputs(); }
+    show();
+    window.__app = { get: function () { return S; }, last: function () { return last; } };
+    kobleKonto().catch(function () { konto = 'feil'; renderKonto(); });
+  }
+  /* Viser prosjektet som ligger i S */
+  function show() {
     // eldre lagrede tilstander uten nye felt
     if (S.inp) { var d = C.defaults(S.conn); Object.keys(d).forEach(function (k) { if (S.inp[k] === undefined) S.inp[k] = d[k]; }); if (!S.inp.steel) S.inp.steel = 'S355'; S.inp.conn = S.conn; }
-    update();
+    fillSubs(); updateSubHint(); if (S.conn && S.inp) syncInputs();
+    update(); renderKonto();
     if (!S.ok || !S.proj.name || !S.proj.no || !S.proj.init) { S.proj.date = S.proj.date || today(); openProj(false); }
-    window.__app = { get: function () { return S; }, last: function () { return last; } };
+    else $('#projModal').hidden = true;
   }
   start();
 })();

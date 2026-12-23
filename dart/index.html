@@ -94,6 +94,8 @@ label.check input{width:20px;height:20px;accent-color:var(--acc)}
   <label class="check"><input type="checkbox" id="double"> Må avslutte på dobbel (bullseye teller)</label>
   <button class="primary" id="start" type="button">Start spillet</button>
   <button id="openStats" type="button">📊 Statistikk</button>
+  <button id="flytt" type="button" hidden style="width:100%;margin-top:10px"></button>
+  <a class="link" id="konto" href="../konto/?til=dart" style="text-align:center" hidden></a>
   <a class="link" href="../fritid/" style="text-align:center">← Til fritidsappene</a>
 </section>
 
@@ -474,30 +476,60 @@ board.addEventListener('pointercancel', stopAim);
 
 
 /* ---------- Statistikk ---------- */
-// Ferdige spill lagres i appens database, med en kopi i nettleseren i tilfelle nettet er borte
+// Ferdige spill lagres i nettleseren. Er du logget inn, lagres de også på kontoen din.
 const SKEY = 'dartteller-stats-v1';
-let stats = {records:{}, pending:{}};
-try{ stats = JSON.parse(localStorage.getItem(SKEY)) || stats; }catch(e){}
-function saveStats(){ try{ localStorage.setItem(SKEY, JSON.stringify(stats)); }catch(e){} }
+let skey = SKEY, lager = null, stats;
+function readStats(key){ try{ const d = JSON.parse(localStorage.getItem(key)); if(d && d.records && d.pending) return d; }catch(e){} return {records:{}, pending:{}}; }
+stats = readStats(skey);
+function saveStats(){ try{ localStorage.setItem(skey, JSON.stringify(stats)); }catch(e){} }
 
-let dbPromise = null;
-const getDb = ()=> dbPromise ||= (window.claude?.use ? window.claude.use('db').catch(()=>null) : Promise.resolve(null));
+async function kobleKonto(){
+  const m = await import('../konto/konto.js');
+  if(!m.aktiv) return;
+  $('konto').textContent = 'Logg inn for å ta vare på statistikken';
+  $('konto').hidden = false;
+  const k = await m.klar;
+  if(!k.bruker) return;
+  $('konto').textContent = 'Logget inn som ' + (k.bruker.email || k.bruker.displayName);
+  skey = SKEY + '.' + k.bruker.uid;   // egen kopi per bruker, slettes ved utlogging
+  stats = readStats(skey);
+  lager = k.lager('dart');
+  // Et ferdig spill på skjermen kan ha blitt lagret på enheten før innloggingen var klar
+  const old = readStats(SKEY);
+  for(const id in old.records) if(stats.records[id]){ delete old.records[id]; delete old.pending[id]; }
+  try{ localStorage.setItem(SKEY, JSON.stringify(old)); }catch(e){}
+  visFlytt();
+  flush();
+  if(showStats) openStats();
+}
+// Spill fra før du logget inn blir liggende på enheten til du selv flytter dem
+function visFlytt(){
+  const n = Object.keys(readStats(SKEY).records).length;
+  $('flytt').hidden = !lager || !n;
+  $('flytt').textContent = 'Flytt '+n+' spill fra denne enheten til kontoen';
+}
+$('flytt').onclick = ()=>{
+  const old = readStats(SKEY);
+  for(const id in old.records) if(!stats.records[id]){ stats.records[id] = old.records[id]; stats.pending[id] = 1; }
+  try{ localStorage.setItem(skey, JSON.stringify(stats)); }
+  catch(e){ $('flytt').textContent = 'Ikke plass på enheten. Prøv igjen senere'; return; }
+  localStorage.removeItem(SKEY);
+  visFlytt(); flush();
+};
 
 let flushing = false;
 async function flush(){
   if(flushing) return;
   flushing = true;
   try{
-    const db = await getDb();
-    if(!db) return;
+    if(!lager) return;
     const tried = new Set();
     let id;
     while((id = Object.keys(stats.pending).find(k=>!tried.has(k)))){
       tried.add(id);
       const rec = stats.records[id];
       try{
-        const ref = db.doc('games/'+id);
-        if(rec) await ref.set(rec); else await ref.delete();
+        if(rec) await lager.lagre(id, rec); else await lager.slett(id);
         if(stats.records[id]===rec){ delete stats.pending[id]; saveStats(); }
         else tried.delete(id);
       }catch(e){} // blir liggende og prøves igjen senere
@@ -534,18 +566,8 @@ function syncStats(){
 }
 
 async function fetchGames(){
-  const db = await getDb();
-  if(!db) return null;
-  const all = {};
-  let before = null;
-  for(;;){
-    let q = db.collection('games').orderBy('t','desc').limit(1000);
-    if(before!==null) q = q.where('t','<',before);
-    const snap = await q.get();
-    for(const doc of snap.docs) all[doc.id] = doc.data();
-    if(snap.size<1000) break;
-    before = snap.docs[snap.size-1].data().t;
-  }
+  if(!lager) return null;
+  const all = await lager.alle();
   // Endringer som ikke er sendt ennå
   for(const id in stats.pending){
     if(stats.records[id]) all[id] = stats.records[id]; else delete all[id];
@@ -652,7 +674,8 @@ function renderStats(){
 $('openStats').onclick = openStats;
 $('back').onclick = ()=>{ showStats=false; render(); };
 
-load(); render(); flush();
+load(); render();
+kobleKonto().catch(()=>{ $('konto').textContent = 'Får ikke kontakt med innloggingen'; });
 </script>
 </body>
 </html>
