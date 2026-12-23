@@ -18,6 +18,7 @@ main{
   display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:64px;align-items:center;
 }
 h1{font-size:clamp(3.5rem,9vw,7rem);line-height:.95;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+h1.lang{font-size:clamp(2.5rem,5.2vw,4.25rem);line-height:1}
 .svar{font-size:1.5rem;line-height:1.35;margin-top:20px;max-width:18em;text-wrap:balance}
 .hilsen{align-self:start}
 .tilbake{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:1.1rem;text-underline-offset:4px}
