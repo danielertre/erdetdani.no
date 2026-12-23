@@ -1,0 +1,2 @@
+# erdetdani.no
+Daniels nettside
