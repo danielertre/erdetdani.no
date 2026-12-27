@@ -1,0 +1,89 @@
+/* Kampene er tegnet som en padelbane sett ovenfra, med nettet mellom lagene. */
+:root{--flate:#eef3fa;--blekk:#0f2c60;--bane:#1b4b9b;--dus:#4a5f86;--strek:#b7c6de;--ball:#d9ee3f;--hvit:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{color-scheme:light;background:var(--flate)}
+body{color:var(--blekk);font-family:Bahnschrift,"DIN Alternate","Avenir Next",Roboto,system-ui,sans-serif;font-size:1.05rem;line-height:1.4;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto}
+h1{font-size:2.9rem;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+h1:focus{outline:none}
+h2{font-size:1.3rem;margin:28px 0 10px}
+.ingress{font-size:1.2rem;margin-top:8px}
+button,input,.knapp{font:inherit;color:inherit;min-height:48px;border-radius:6px;border:1px solid var(--strek);background:var(--hvit);padding:8px 16px}
+input{border-color:#7387ab}
+button,.knapp{cursor:pointer;font-weight:700}
+button:hover,.knapp:hover{border-color:var(--blekk)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--blekk);outline-offset:3px}
+.hoved{width:100%;min-height:56px;font-size:1.2rem;background:var(--ball);border-color:var(--blekk)}
+.lenke{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;background:none;border:0;color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:4px}
+.knapp{display:grid;place-items:center;text-decoration:none}
+.hjelp{color:var(--dus);margin-top:12px}
+.info{min-height:1.4em;margin:10px 0;font-weight:700}
+
+.tnavn{display:grid;gap:6px;margin-top:24px}
+.tnavn input{width:100%}
+.turnering{text-align:center;font-size:1.15rem;margin-bottom:10px;overflow-wrap:anywhere}
+.valg.seks{grid-template-columns:repeat(6,1fr)}
+.banenavn{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+
+.person{display:grid;grid-template-columns:1.6em minmax(0,1fr) 48px;gap:8px;align-items:center;margin-bottom:8px}
+.person span{text-align:right;color:var(--dus)}
+.person input{width:100%}
+.person button{padding:0;font-size:1.3rem;font-weight:400}
+#leggtil{width:100%}
+.valg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.valg button{font-size:1.3rem;padding:8px 0}
+.valg [aria-pressed=true]{background:var(--bane);border-color:var(--bane);color:#fff}
+.valg.tre{grid-template-columns:repeat(3,1fr)}
+#poeng{display:contents}
+#eget{width:100%;min-width:0;text-align:center;font-size:1.3rem;font-weight:700;padding:8px 4px;appearance:textfield;-moz-appearance:textfield}
+#eget::-webkit-inner-spin-button,#eget::-webkit-outer-spin-button{appearance:none;margin:0}
+#eget::placeholder{color:var(--dus);opacity:1;font-weight:400}
+#eget:not(:placeholder-shown){background:var(--bane);border-color:var(--bane);color:#fff}
+
+.rundevalg{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center}
+.rundevalg h1{font-size:2rem}
+.rundevalg button{font-size:1.8rem;line-height:1;padding:0}
+#spill .info{text-align:center}
+.bane{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--bane);border:3px solid var(--hvit);outline:1px solid var(--strek);margin-bottom:16px;color:#fff}
+.bane::before{content:"";position:absolute;inset:0 6%;border:solid #ffffff59;border-width:0 2px;pointer-events:none}
+.bane::after{content:"";position:absolute;inset:-7px auto -7px calc(50% - 2px);width:4px;background:var(--hvit);box-shadow:0 0 0 1px var(--blekk);pointer-events:none}
+.lag{position:relative;min-width:0;min-height:148px;border:0;border-radius:0;background:none;color:#fff;padding:12px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;line-height:1.25}
+.lag:hover{background:#ffffff1a}
+.lag:focus-visible{outline-color:var(--ball);outline-offset:-5px}
+.lag .hvem{overflow-wrap:anywhere;max-width:100%}
+.lag .hvem span{display:block}
+.lag .hvem span+span{margin-top:7px}
+.lag b{font-size:3rem;line-height:1;font-variant-numeric:tabular-nums;min-width:1.5em;padding:4px 8px;border-radius:6px}
+.lag.vant b{background:var(--ball);color:var(--blekk)}
+.lag b.mangler{font-size:1rem;line-height:1.2;padding:12px;border:2px dashed #ffffffb3;font-weight:400}
+#hviler{margin-bottom:16px}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 0 9px 8px;text-align:right;border-bottom:1px solid var(--strek)}
+th{font-weight:400;font-size:.95rem;color:var(--dus)}
+th:first-child,td:first-child{width:1.8em;padding-left:0;text-align:left}
+th:nth-child(2),td:nth-child(2){text-align:left;overflow-wrap:anywhere}
+td:nth-child(2),td:last-child{font-weight:700}
+
+#resultat h1{font-size:2.4rem;margin-bottom:18px}
+#bilde{display:block;width:100%;height:auto;min-height:200px;background:var(--bane);margin-bottom:16px}
+.knapper{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.knapper .hoved{min-height:56px}
+#ny{width:100%}
+
+dialog{margin:auto auto 0;width:100%;max-width:460px;max-height:92vh;overflow:auto;border:0;border-radius:14px 14px 0 0;padding:20px 16px max(20px,env(safe-area-inset-bottom));color:var(--blekk);background:var(--flate)}
+dialog::backdrop{background:#0f2c60b3}
+dialog h2{margin:0;overflow-wrap:anywhere}
+#velgMot{color:var(--dus);overflow-wrap:anywhere}
+#tall{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:16px 0}
+#tall button{padding:0;font-size:1.25rem}
+#tall [aria-pressed=true]{background:var(--ball);border-color:var(--blekk)}
+
+@media (min-width:860px){
+  #spill:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px}
+  main:has(#spill:not([hidden])){max-width:960px}
+  dialog{margin:auto;border-radius:14px}
+}

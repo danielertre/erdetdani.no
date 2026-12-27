@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Americano</title>
+<meta name="description" content="Americano-turnering for padel. Legg inn spillerne og hvor mange poeng dere spiller om, så lages kampene og tabellen for dere.">
+<meta name="theme-color" content="#eef3fa">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="oppsett">
+  <h1>Americano</h1>
+  <p class="ingress">Ny makker i hver runde, men poengene er dine egne.</p>
+  <label class="tnavn">Navn på turneringen (valgfritt)<input id="tittel" maxlength="40" autocomplete="off" enterkeyhint="next"></label>
+  <h2 id="hNavn">Hvem spiller?</h2>
+  <div id="navn" role="group" aria-labelledby="hNavn"></div>
+  <button id="leggtil" type="button">Legg til spiller</button>
+  <h2 id="hBaner">Antall baner</h2>
+  <div class="valg seks" id="baner" role="group" aria-labelledby="hBaner"></div>
+  <p class="hjelp" id="banehjelp"></p>
+  <h2 id="hPoeng">Poeng per kamp</h2>
+  <div class="valg tre" role="group" aria-labelledby="hPoeng">
+    <div id="poeng"></div>
+    <input id="eget" type="number" inputmode="numeric" min="4" max="60" placeholder="xx" aria-label="Eget antall poeng">
+  </div>
+  <p class="hjelp" id="forklar"></p>
+  <p class="info" id="info" role="status"></p>
+  <button class="hoved" id="start" type="button">Start turneringen</button>
+  <a class="lenke" href="../fritid/">Til fritidsappene</a>
+</section>
+
+<section id="spill" hidden>
+  <div>
+    <p class="turnering" id="turnering"></p>
+    <div class="rundevalg">
+      <button id="forrige" type="button" aria-label="Forrige runde">‹</button>
+      <h1 id="runde" tabindex="-1"></h1>
+      <button id="neste" type="button" aria-label="Neste runde">›</button>
+    </div>
+    <p class="info" id="status" role="status"></p>
+    <div id="kamper"></div>
+    <p id="hviler"></p>
+    <button class="hoved" id="videre" type="button"></button>
+  </div>
+  <div>
+    <h2>Tabell</h2>
+    <table><thead id="thode"></thead><tbody id="tabell"></tbody></table>
+    <p class="hjelp" id="snittinfo" hidden>Rekkefølgen følger snitt per kamp, siden ikke alle har spilt like mange kamper.</p>
+    <button class="lenke" id="avslutt" type="button"></button>
+  </div>
+</section>
+
+<section id="resultat" hidden>
+  <h1 id="vinner" tabindex="-1"></h1>
+  <img id="bilde" alt="">
+  <div class="knapper">
+    <button class="hoved" id="del" type="button">Del bildet</button>
+    <a class="knapp" id="last" download="americano.png">Last ned</a>
+  </div>
+  <p class="info" id="delinfo" role="status"></p>
+  <button id="ny" type="button">Ny turnering</button>
+  <button class="lenke" id="tilbake" type="button">Tilbake til kampene</button>
+</section>
+</main>
+
+<dialog id="velg" aria-labelledby="velgTittel">
+  <h2 id="velgTittel"></h2>
+  <p id="velgMot"></p>
+  <div id="tall"></div>
+  <div class="knapper"><button id="tom" type="button">Fjern resultatet</button><button id="lukk" type="button">Avbryt</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
