@@ -134,13 +134,15 @@ function visTavle(s){
   const hode = lag('tr');
   const hjorne = lag('th', '', 'Runde'); hjorne.scope = 'col';
   hode.append(hjorne, ...s.spillere.map(x => {
-    const ute = x.ute !== null, th = lag('th', ute ? 'ute' : t.runder.length && x.plass === 1 ? 'leder' : '', x.navn);
+    const ute = x.ute !== null, th = lag('th', ute ? 'ute' : t.runder.length && x.plass === 1 ? 'leder' : '');
     th.scope = 'col';
-    th.append(lag('b', '', x.sum));
+    th.append(lag('span', 'hvem', x.navn), lag('b', '', x.sum));
     if (ute) th.append(lag('small', '', 'ute'));
     return th;
   }));
   $('hode').replaceChildren(hode);
+  $('tavle').style.setProperty('--n', t.navn.length);
+  tilpassNavn();
   // Nyeste runde øverst, rett under summen
   $('rader').replaceChildren(...s.rader.map((r, nr) => {
     const tr = lag('tr', nr === t.endrer ? 'endres' : ''), th = lag('th'), b = lag('button', 'nr', nr + 1);
@@ -159,6 +161,18 @@ function visTavle(s){
   $('tavlehjelp').textContent = hull >= 0 ? `Runde ${hull + 1} mangler poeng. Trykk på rundenummeret for å fylle inn.`
     : t.runder.length ? 'Trykk på et rundenummer for å rette runden.' : 'Rundene dukker opp her etter hvert.';
 }
+
+// Største skrift der alle navnene får plass på bredden. Er et navn for langt selv med minste skrift, deles det over flere linjer.
+function tilpassNavn(){
+  const tavle = $('tavle'), navn = [...tavle.querySelectorAll('.hvem')];
+  tavle.classList.add('maler');
+  for (let px = 16; px >= 10; px -= .5) {
+    tavle.style.setProperty('--navn', px + 'px');
+    if (navn.every(e => e.scrollWidth <= e.clientWidth)) break;
+  }
+  tavle.classList.remove('maler');
+}
+addEventListener('resize', () => { if (t) tilpassNavn(); });
 
 function rett(nr){
   if (t.endrer === null) t.venter = t.utkast;   // det som er påbegynt i den nye runden
@@ -196,6 +210,10 @@ function visResultat(s){
 }
 function nyttSpill(){ t = null; lagre(); vis(true); }
 $('omkamp').onclick = nyttSpill;
+
+/* ---------- Reglene ---------- */
+document.querySelectorAll('[data-regler]').forEach(b => b.onclick = () => { $('regler').showModal(); $('regler').scrollTop = 0; });
+$('regler').onclick = e => { if (e.target === $('regler')) $('regler').close(); };   // trykk utenfor lukker
 
 function tilToppen(id){ scrollTo(0, 0); $(id).focus({preventScroll: true}); }
 function vis(flytt){

@@ -14,6 +14,7 @@
 <section id="oppsett" hidden>
   <h1>Yaniv</h1>
   <p class="ingress">Dere spiller, siden teller. Lavest sum vinner.</p>
+  <button class="lenke venstre" data-regler type="button">Slik spiller dere</button>
   <h2 id="hNavn">Hvem spiller?</h2>
   <div id="navn" role="group" aria-labelledby="hNavn"></div>
   <button id="leggtil" type="button">Legg til spiller</button>
@@ -57,13 +58,50 @@
   </div>
   <div>
     <h2 id="hTavle">Poengtavle</h2>
-    <div class="ark" tabindex="0" role="region" aria-labelledby="hTavle"><table><thead id="hode"></thead><tbody id="rader"></tbody></table></div>
+    <div class="ark"><table id="tavle" aria-labelledby="hTavle"><thead id="hode"></thead><tbody id="rader"></tbody></table></div>
     <p class="hjelp" id="tavlehjelp"></p>
+    <button class="lenke" data-regler type="button">Reglene</button>
     <button class="lenke" id="avslutt" type="button"></button>
     <a class="lenke" href="../fritid/">Til fritidsappene</a>
   </div>
 </section>
 </main>
+
+<dialog id="regler" aria-labelledby="hRegler">
+  <h2 id="hRegler" tabindex="-1" autofocus>Slik spiller dere Yaniv</h2>
+  <p>Målet er å ha så få poeng som mulig på hånda. Reglene varierer litt, så bli enige før dere starter.</p>
+
+  <h3>Kortene</h3>
+  <p>Bruk en vanlig kortstokk med to jokere. Er dere mange, bruker dere to stokker. Alle får fem kort. Legg resten i en trekkbunke, og snu det øverste kortet ved siden av.</p>
+  <dl>
+    <div><dt>Joker</dt><dd>0 poeng</dd></div>
+    <div><dt>Ess</dt><dd>1 poeng</dd></div>
+    <div><dt>2–10</dt><dd>Tallet på kortet</dd></div>
+    <div><dt>Knekt, dame, konge</dt><dd>10 poeng</dd></div>
+  </dl>
+
+  <h3>Når det er din tur</h3>
+  <p>Kast først, og trekk så ett kort. Du kan kaste:</p>
+  <ul>
+    <li>ett kort</li>
+    <li>to eller flere kort med samme verdi</li>
+    <li>tre eller flere kort på rad i samme farge, for eksempel 4, 5 og 6 i hjerter</li>
+  </ul>
+  <p>En joker kan stå for et kort som mangler i en rekke. Kortet du trekker, tar du fra trekkbunken eller fra det forrige spiller kastet. Kastet de en rekke, kan du bare ta det første eller siste kortet i den.</p>
+
+  <h3>Si yaniv</h3>
+  <p>Har du 7 poeng eller mindre når turen din starter, kan du si «yaniv» i stedet for å kaste. Noen spiller med 5 som grense. Da viser alle kortene sine:</p>
+  <ul>
+    <li><b>Du har lavest:</b> Du får 0 poeng. De andre får det de har på hånda.</li>
+    <li><b>Assaf:</b> Har noen andre like lite eller mindre, får du det du har på hånda pluss 30. Den som har lavest, får 0.</li>
+  </ul>
+  <p>Den som vant runden, begynner den neste.</p>
+
+  <h3>Poengene</h3>
+  <p>Poengene legges sammen runde for runde. Går noen over poenggrensen, er spillet slutt, eller de er ute mens resten spiller videre. Det velger dere før start. Lavest sum vinner.</p>
+  <p>Spiller dere med halvering, får den som lander nøyaktig på 50, 100, 150 og så videre, summen halvert.</p>
+  <form method="dialog"><button class="hoved">Lukk</button></form>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
