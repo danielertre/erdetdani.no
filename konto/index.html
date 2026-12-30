@@ -5,36 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Logg inn</title>
 <meta name="description" content="Logg inn for å ha dataene dine med deg på alle enheter.">
-<meta name="theme-color" content="#e6ecea">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../oppgang.css">
 <style>
-[hidden]{display:none!important}
-.del,form{display:grid;gap:14px}
-label{display:grid;gap:5px;font-size:1.05rem}
-input{font:inherit;font-size:1.1rem;color:inherit;min-height:48px;width:100%;padding:8px 12px;border-radius:5px;border:1px solid #5d6f6b;background:var(--skilt)}
-button{font:inherit;font-size:1.1rem;font-weight:700;min-height:48px;padding:8px 16px;border-radius:5px;border:1px solid var(--blekk);cursor:pointer;background:var(--skilt);color:var(--blekk)}
-button.hoved{background:var(--blekk);color:#fff}
-button.lenke{background:none;border:0;font-weight:400;font-size:1rem;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:4px}
-button.fare{border-color:#8c1d18;color:#8c1d18}
+.del,form{display:grid;gap:16px}
+label{display:grid;gap:6px}
+input{font:inherit;color:inherit;min-height:52px;width:100%;padding:8px 14px;border-radius:8px;border:1px solid var(--kant);background:var(--flate)}
+button{font:inherit;min-height:52px;padding:8px 24px;border-radius:26px;border:1px solid var(--blekk);cursor:pointer;background:var(--flate);color:var(--blekk)}
+button:hover{border-color:var(--gronn);color:var(--gronn)}
+button.hoved{background:var(--gronn);border-color:var(--gronn);color:#fff}
+button.hoved:hover{background:var(--blekk);border-color:var(--blekk)}
+button.lenke{background:none;border:0;font-size:1rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;min-height:44px;padding:4px}
+button.fare{border-color:var(--feil);color:var(--feil)}
+button.fare:hover{background:var(--feil);color:#fff}
 button:disabled{opacity:.55;cursor:default}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blekk);outline-offset:3px}
-.eller{text-align:center}
-.liten{font-size:1rem;line-height:1.4}
-.liten a{color:inherit}
-#melding{font-size:1.05rem;line-height:1.4;background:var(--skilt);border-left:5px solid var(--lys);padding:10px 14px;margin-bottom:16px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
-.epost{overflow-wrap:anywhere;font-weight:700}
+.eller{text-align:center;color:var(--dus)}
+.liten{font-size:1rem;line-height:1.5;color:var(--dus)}
+#melding{line-height:1.45;border:1px solid var(--gronn);border-radius:8px;padding:12px 16px;margin-bottom:20px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.epost{overflow-wrap:anywhere;font-size:1.25rem}
 </style>
 </head>
 <body>
 <main>
-  <div class="hilsen">
-    <h1 class="lang" id="tittel">Logg inn</h1>
+  <div>
+    <h1 id="tittel">Logg inn</h1>
     <p class="svar" id="ingress">Da følger dataene dine med på mobil og PC.</p>
-    <a class="tilbake" id="tilbake" href="../">← Tilbake</a>
+    <div class="lenker"><a class="tilbake" id="tilbake" href="../">Tilbake</a></div>
   </div>
-  <div class="tabla">
+  <div>
     <p id="melding" role="status" hidden></p>
     <p id="venter">Kobler til …</p>
 

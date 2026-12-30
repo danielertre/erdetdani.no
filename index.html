@@ -5,21 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Er du på jobb?</title>
 <meta name="description" content="Er du på jobb? Velg ja eller nei.">
-<meta name="theme-color" content="#e6ecea">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="oppgang.css">
 </head>
 <body>
-<main>
-  <h1 class="hilsen">Er du på jobb?</h1>
-  <div class="tabla">
-    <div class="hoyttaler" aria-hidden="true"></div>
-    <div class="valg">
-      <a class="knapp" href="jobb/">Ja</a>
-      <a class="knapp" href="fritid/">Nei</a>
-    </div>
-    <a class="skilt konto" id="konto" href="konto/?til=hjem" hidden><span class="navn">Logg inn</span><span class="om">Frivillig. Lagrer prosjekter og dart.</span></a>
+<main class="forside">
+  <h1>Er du på jobb?</h1>
+  <div class="valg">
+    <a href="jobb/">Ja</a>
+    <a href="fritid/">Nei</a>
   </div>
+  <a class="konto" id="konto" href="konto/?til=hjem" hidden><span class="navn">Logg inn</span><span class="om">Frivillig. Lagrer prosjekter og dart.</span></a>
 </main>
 <script type="module">
 import {aktiv, klar} from './konto/konto.js';

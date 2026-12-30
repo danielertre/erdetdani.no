@@ -5,34 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ha det litt gøy da vel!</title>
 <meta name="description" content="Appene jeg har laget til fritiden.">
-<meta name="theme-color" content="#e6ecea">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../oppgang.css">
 </head>
 <body>
 <main>
-  <div class="hilsen">
-    <h1 class="lang">Ta deg et glass og ha det litt gøy da vel!</h1>
-    <p class="svar">Ring på den appen du vil ha.</p>
-    <a class="tilbake" href="../">← Tilbake</a>
-    <a class="tilbake" id="konto" href="../konto/?til=fritid" hidden style="margin-left:20px">Logg inn</a>
+  <div>
+    <h1>Ta deg et glass og ha det litt gøy da vel!</h1>
+    <p class="svar">Velg den appen du vil ha.</p>
+    <div class="lenker">
+      <a class="tilbake" href="../">Tilbake</a>
+      <a class="tilbake" id="konto" href="../konto/?til=fritid" hidden>Logg inn</a>
+    </div>
   </div>
 
-  <nav class="tabla" aria-label="Fritidsapper">
-    <div class="hoyttaler" aria-hidden="true"></div>
-    <ul>
+  <nav aria-label="Fritidsapper">
+    <ul class="apper">
       <!-- Ny app: kopier en <li>, bytt lenke, bilde og tekst. -->
       <li><a class="rad" href="../dart/">
-        <span class="skilt"><span class="navn">Dartteller</span><span class="om">Blir det 180 i dag?</span></span>
-        <span class="knapp"><img src="../dart/dartikon.png" alt="" width="54" height="54"></span>
+        <span><span class="navn">Dartteller</span><span class="om">Blir det 180 i dag?</span></span>
+        <img src="../dart/dartikon.png" alt="" width="60" height="60">
       </a></li>
       <li><a class="rad" href="../americano/">
-        <span class="skilt"><span class="navn">Americano</span><span class="om">Turneringsformat</span></span>
-        <span class="knapp"><img src="../americano/ikon.svg" alt="" width="54" height="54"></span>
+        <span><span class="navn">Americano</span><span class="om">Turneringsformat</span></span>
+        <img src="../americano/ikon.svg" alt="" width="60" height="60">
       </a></li>
       <li><a class="rad" href="../yaniv/">
-        <span class="skilt"><span class="navn">Yaniv</span><span class="om">Poengtavle til kortspillet</span></span>
-        <span class="knapp"><img src="../yaniv/ikon.svg" alt="" width="54" height="54"></span>
+        <span><span class="navn">Yaniv</span><span class="om">Poengtavle til kortspillet</span></span>
+        <img src="../yaniv/ikon.svg" alt="" width="60" height="60">
       </a></li>
     </ul>
   </nav>
