@@ -78,7 +78,7 @@ export async function lagHaug(lerret, {velg, endret}){
   scene.environment = miljo; scene.environmentIntensity = .95;
   const sol = new THREE.DirectionalLight('#fff4dc', 2.1); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .02; sol.shadow.radius = 5;
   scene.add(sol, sol.target);
-  const gulv = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({color:'#7a3600', opacity:.42})); gulv.receiveShadow = true; scene.add(gulv);
+  const gulv = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({color:'#7a3600', opacity:.42, depthWrite:false})); gulv.receiveShadow = true; scene.add(gulv);
   const styring = new OrbitControls(kamera, lerret);
   Object.assign(styring, {enablePan:false, enableDamping:true, dampingFactor:.08, minPolarAngle:.25, maxPolarAngle:1.5});
   kamera.position.set(0, 4, 11);
