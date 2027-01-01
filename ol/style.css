@@ -1,0 +1,89 @@
+/* Siden er et glass øl: skum øverst, og boksene faller ned gjennom det. */
+@font-face{font-family:Bevan;src:url(https://cdn.jsdelivr.net/npm/@fontsource/bevan@5/files/bevan-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/files/barlow-condensed-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--ol:#f7b51c;--mork:#3a1c02;--dus:#70491c;--skum:#fffaf0;--strek:#e6cf9f;--rod:#a3201f;
+  --bunn:max(16px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{color-scheme:light;background:var(--skum)}
+body{height:100vh;height:100dvh;overflow:hidden;color:var(--mork);font:600 1.15rem/1.35 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  background:linear-gradient(#ffd54a,#f7b51c 45%,#e99a0c);-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#scene:active{cursor:grabbing}
+h1,h2{font-family:Bevan,Rockwell,Georgia,serif;font-weight:400;line-height:1.1}
+h2{font-size:1.6rem}
+h2:focus{outline:none}
+h3{font-size:1.3rem;font-weight:600}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 20px;border:2px solid var(--mork);border-radius:10px;background:var(--skum);cursor:pointer}
+button:hover{background:#ffeec4}
+button:disabled{opacity:.45;cursor:default}
+.hoved{background:var(--mork);color:var(--skum)}
+.hoved:hover{background:#5b2f08}
+input{min-height:48px;padding:8px 14px;border:2px solid var(--dus);border-radius:10px;background:#fff}
+:focus-visible{outline:3px solid var(--mork);outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+
+.skum{position:fixed;inset:0 0 auto;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 2px max(20px,env(safe-area-inset-left));
+  background:var(--skum);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;pointer-events:none}
+.skum>*{position:relative}
+.skum a,.skum button{pointer-events:auto}
+#bobler{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:60px;overflow:visible;fill:var(--skum);filter:drop-shadow(0 3px 0 rgba(150,80,0,.16))}
+h1{font-size:clamp(2rem,6vw,3.2rem)}
+#status{grid-column:1;font-size:1.2rem;color:var(--dus)}
+.skum nav{grid-area:1/2/3/3;display:grid;justify-items:end}
+.skum nav>*{min-height:44px;display:inline-flex;align-items:center;border:0;background:none;padding:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+
+#bunn,#naer{position:fixed;inset:auto 0 0;padding:0 16px var(--bunn);display:grid;justify-items:center;gap:12px;text-align:center;pointer-events:none}
+#bunn>*,#naer>*{pointer-events:auto}
+#bunn p{font-size:1.4rem;pointer-events:none}
+.knapper{display:flex;gap:10px;width:100%;max-width:440px}
+.knapper button{flex:1;min-height:56px;font-size:1.25rem}
+.knapper .hoved{flex:1.6}
+#igjen{display:flex;gap:4px}
+#igjen button{border:0;background:none;padding:2px 4px;min-width:50px;transition:transform .15s}
+#igjen button:hover{transform:translateY(-6px)}
+#igjen img{display:block;width:42px;height:84px}
+#naer h2{font-size:clamp(1.6rem,6vw,2.3rem);text-wrap:balance}
+#naer{gap:8px}
+#naer label{display:flex;align-items:center;gap:10px}
+#naer .knapper{margin-top:6px}
+
+dialog{margin:auto;width:min(720px,100%);max-width:100%;height:min(820px,100dvh);max-height:100dvh;border:0;background:var(--skum);color:inherit;padding:0 20px var(--bunn);overscroll-behavior:contain}
+@media (min-width:740px){dialog{border-radius:18px}}
+dialog::backdrop{background:rgba(58,28,2,.5)}
+dialog[open]{animation:opp .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes opp{from{transform:translateY(60px);opacity:0}}
+.topp{position:sticky;top:0;z-index:1;background:var(--skum);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:max(16px,env(safe-area-inset-top)) 0 12px}
+.topp input{grid-column:1/-1;width:100%}
+#liste h3{margin:14px 0 6px}
+.hylle{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:4px}
+.hylle button{border:0;background:none;padding:8px 4px 10px;display:grid;justify-items:center;align-content:start;gap:4px;line-height:1.15;font-size:1.05rem;border-radius:10px}
+.hylle button:hover{background:#ffe9b3}
+.hylle img,.hylle i{display:block;width:72px;height:144px}
+.hylle i{border-radius:10px;background:#f4e3ba;width:54px;height:128px;margin:8px 9px}
+#eget{display:grid;gap:12px;margin:26px 0 16px;padding-top:20px;border-top:2px solid var(--strek)}
+#eget label{display:grid;gap:4px}
+fieldset{border:0}
+#farger{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#farger input{appearance:none;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--mork);background:var(--f);cursor:pointer}
+#farger input:checked{outline:3px solid var(--mork);outline-offset:3px}
+
+#tSum{font-size:1.3rem;margin-bottom:14px}
+#tMerker,#tLogg{list-style:none}
+#tMerker li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}
+#tMerker img{width:30px;height:60px;display:block}
+#tMerker span{display:grid;gap:4px}
+#tMerker i{display:block;height:12px;border-radius:3px;background:var(--ol);width:calc(var(--a)*100%)}
+#tMerker b{font:400 1.5rem Bevan,serif}
+#hLogg{margin-top:26px}
+#tLogg li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--strek);min-height:52px}
+#tLogg small{display:block;font-size:1rem;color:var(--dus)}
+#tLogg button{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;color:var(--rod)}
+.kontodel{display:grid;gap:12px;margin:26px 0 10px;justify-items:start}
+
+#beskjed{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bunn) + 184px);display:flex;align-items:center;gap:14px;background:var(--mork);color:var(--skum);border-radius:10px;padding:2px 8px 2px 18px;max-width:calc(100% - 32px);white-space:nowrap}
+#beskjed span{overflow:hidden;text-overflow:ellipsis}
+#beskjed button{border:0;background:none;color:#ffd54a;padding:8px;text-decoration:underline;text-underline-offset:4px}
+@media (max-height:520px){#igjen{display:none}#beskjed{bottom:calc(var(--bunn) + 70px)}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}#igjen button{transition:none}}

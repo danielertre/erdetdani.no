@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Øl 2027</title>
+<meta name="description" content="Legg inn hver øl du drikker i 2027, og se haugen av bokser vokse.">
+<meta name="theme-color" content="#fffaf0">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-label="Haugen av ølbokser. Dra for å se den fra andre sider, og trykk på en boks for å se den nært."></canvas>
+
+<header class="skum">
+  <svg id="bobler" aria-hidden="true"></svg>
+  <h1>Øl 2027</h1>
+  <p id="status" role="status">Henter boksene …</p>
+  <nav><a href="../fritid/">Tilbake</a><button id="lyd" type="button" aria-pressed="true">Lyd på</button></nav>
+</header>
+
+<footer id="bunn">
+  <p id="tom" hidden>Ingen bokser ennå. Hva drikker du?</p>
+  <div id="igjen" role="group" aria-label="Samme igjen"></div>
+  <div class="knapper">
+    <button class="hoved" id="ny" type="button" disabled>Ny øl</button>
+    <button id="oversikt" type="button">Oversikt</button>
+  </div>
+</footer>
+
+<section id="naer" aria-labelledby="nNavn" hidden>
+  <h2 id="nNavn" tabindex="-1"></h2>
+  <p id="nOm"></p>
+  <label id="nDatoFelt">Dato <input id="nDato" type="date" min="2027-01-01" max="2027-12-31" required></label>
+  <div class="knapper">
+    <button class="hoved" id="nDrikk" type="button">Åpne og drikk</button>
+    <button id="nFjern" type="button">Fjern boksen</button>
+    <button id="nLukk" type="button"></button>
+  </div>
+</section>
+
+<dialog id="velg" aria-labelledby="hVelg">
+  <div class="topp"><h2 id="hVelg">Hva drikker du?</h2><button type="button" data-lukk>Lukk</button>
+    <input id="sok" type="search" placeholder="Søk etter merke" aria-label="Søk etter merke" autocomplete="off"></div>
+  <div id="liste"></div>
+  <form id="eget">
+    <h3>Finner du ikke merket?</h3>
+    <label>Navn<input id="eNavn" maxlength="30" autocomplete="off" required></label>
+    <fieldset><legend>Farge på boksen</legend><div id="farger"></div></fieldset>
+    <button class="hoved">Lag boksen</button>
+  </form>
+</dialog>
+
+<dialog id="tall" aria-labelledby="hTall">
+  <div class="topp"><h2 id="hTall">Oversikt</h2><button type="button" data-lukk>Lukk</button></div>
+  <p id="tSum"></p>
+  <ol id="tMerker"></ol>
+  <h3 id="hLogg">Alle øl</h3>
+  <ul id="tLogg"></ul>
+  <div class="kontodel"><p id="kInfo"></p><button id="flytt" type="button" hidden></button><a id="konto" href="../konto/?til=ol" hidden></a></div>
+</dialog>
+
+<div id="beskjed" role="status" hidden><span></span><button type="button">Angre</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
