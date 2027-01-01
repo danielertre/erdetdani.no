@@ -99,6 +99,7 @@ export async function lagHaug(lerret, {velg, endret}){
   const verden = new RAPIER.World({x:0, y:-38, z:0});
   verden.createCollider(RAPIER.ColliderDesc.cuboid(150, 1, 150).setTranslation(0, -1, 0).setFriction(.95));
   const bokser = new Map();                 // id → {id, merke, kropp, alder}
+  const reservert = new Set();              // registrert, men ikke kastet ennå
   const ko = [];                            // bokser som skal regne ned
   const null0 = new THREE.Matrix4().makeScale(0, 0, 0), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), EN = new THREE.Vector3(1, 1, 1);
   let skjult = null;                        // boksen som vises nært, tegnes ikke i haugen
@@ -109,7 +110,7 @@ export async function lagHaug(lerret, {velg, endret}){
     verden.createCollider(RAPIER.ColliderDesc.roundCylinder(HB / 2 - .04, R - .04, .04).setFriction(1.15).setRestitution(.22).setDensity(1), k);
     if (fart) k.setLinvel(fart, true); if (spinn) k.setAngvel(spinn, true);
     if (sover) k.sleep();
-    const b = {id, merke, kropp:k, alder:sover ? 9 : 0, treff:!!sover, fart:0}; bokser.set(id, b); nyeTall = true; return b;
+    const b = {id, merke, kropp:k, alder:sover ? 4 : 0, treff:!!sover, fart:0}; bokser.set(id, b); nyeTall = true; return b;
   }
   const tilfeldig = (a = 1) => (Math.random() - .5) * 2 * a;
   const tilfeldigRot = () => new THREE.Quaternion().setFromEuler(new THREE.Euler(tilfeldig(1.3), tilfeldig(3), tilfeldig(1.3)));
@@ -118,8 +119,8 @@ export async function lagHaug(lerret, {velg, endret}){
   function mal(){
     let h = 0; const a = [];
     for (const b of bokser.values()) { const t = b.kropp.translation(), q = b.kropp.rotation(); const oy = Math.abs(1 - 2 * (q.x * q.x + q.z * q.z));
-      if (b.alder > .6) h = Math.max(h, t.y + oy * HB / 2 + Math.sqrt(Math.max(0, 1 - oy * oy)) * R); a.push(Math.hypot(t.x, t.z)); }
-    a.sort((x, y) => x - y); return {h, r:a[Math.floor((a.length - 1) * .94)] || 0};   // noen få som har trillet langt, skal ikke krympe haugen i bildet
+      if (b.alder > .6) h = Math.max(h, t.y + oy * HB / 2 + Math.sqrt(Math.max(0, 1 - oy * oy)) * R); if (b.alder > .95) a.push(Math.hypot(t.x, t.z)); }
+    a.sort((x, y) => x - y); return {h, r:Math.min(a.at(-1) || 0, (a[Math.floor((a.length - 1) * .94)] || 0) * 1.3 + .3)};   // noen få som har trillet langt, skal ikke krympe haugen i bildet
   }
   let m0 = {h:0, r:0};
 
@@ -183,7 +184,7 @@ export async function lagHaug(lerret, {velg, endret}){
   }
   function plassNaer(dy = 0, dz = 0){
     // Boksen fyller plassen mellom skummet øverst og knappene nederst.
-    const h = lerret.clientHeight, topp = 150, bunn = Math.min(250, h * .4), ledig = Math.max(120, h - topp - bunn), pr = HB * 1.12 / ledig, d = klem(h * pr / .6306, 4.6, 9); plassZ = -d;
+    const h = lerret.clientHeight, topp = 150, bunn = Math.min(300, h * .42), ledig = Math.max(120, h - topp - bunn), pr = HB * 1.12 / ledig, d = klem(h * pr / .6306, 4.6, 9); plassZ = -d;
     return new THREE.Vector3(0, (bunn - topp) / 2 * (d * .6306 / h) + dy, -d + dz).applyMatrix4(kamera.matrixWorld);
   }
   function skjulNaer(){ naer = null; skjult = null; helt.visible = false; slor.visible = false; styring.enabled = true; nyeTall = true; vekk(); }
@@ -193,12 +194,24 @@ export async function lagHaug(lerret, {velg, endret}){
 
   /** Åpne, drikke og kaste. Gir løfte som er ferdig når boksen er sluppet. */
   function drikk(merke, id){
+    reservert.delete(id);
     if (rolig.matches) {
       if (naer) skjulNaer();
       nyKropp(id, merke, {x:tilfeldig(.3), y:m0.h + 2, z:tilfeldig(.3)}, tilfeldigRot()); vekk(); return Promise.resolve();
     }
     if (!naer || naer.id || naer.merke !== merke) visNaer(merke);
     return new Promise(ok => { scen = {t:0, merke, id, ok, apnet:false, slurker:0, y0:null}; vekk(); });
+  }
+  /** Raskt kast fra nederst i bildet og opp på haugen, for resten av bunken. */
+  function kast(merke, id){
+    reservert.delete(id);
+    if (rolig.matches) nyKropp(id, merke, {x:tilfeldig(.5), y:m0.h + 2, z:tilfeldig(.5)}, tilfeldigRot());
+    else {
+      const p = plassNaer(-2.4), t = .8; p.x += tilfeldig(.5);
+      lyd.apne();
+      const b = nyKropp(id, merke, p, tilfeldigRot(), {x:(tilfeldig(.5) - p.x) / t, y:(m0.h + 1.5 - p.y) / t + 19 * t, z:(tilfeldig(.5) - p.z) / t}, {x:tilfeldig(9), y:tilfeldig(4), z:tilfeldig(9)}); b.kastet = true;
+    }
+    vekk();
   }
   function stegScene(dt){
     if (naer.inn < .995) return;              // vent til boksen er på plass
@@ -255,13 +268,15 @@ export async function lagHaug(lerret, {velg, endret}){
       // Bokser som har landet, skal legge seg og ikke trille av gårde.
       if (b.alder > .9 && !b.bremset) { b.bremset = true; b.kropp.setLinearDamping(1.1); b.kropp.setAngularDamping(6); }
       const t = b.kropp.translation(), a = Math.hypot(t.x, t.z);
-      if (a > g) b.kropp.setLinvel({x:v.x - t.x / a * 9 * dt, y:v.y, z:v.z - t.z / a * 9 * dt}, true);
+      // Kastet boks over haugen: ta av farten framover, så den faller rett ned.
+      if (b.kastet && (a < .9 || b.alder > .8)) { b.kastet = false; b.kropp.setLinvel({x:v.x * .08, y:Math.min(v.y, 0), z:v.z * .08}, true); }
+      else if (!b.kastet && a > g && b.alder < 5) b.kropp.setLinvel({x:v.x - t.x / a * 22 * dt, y:v.y, z:v.z - t.z / a * 22 * dt}, true);
       if (t.y < -4) b.kropp.setTranslation({x:0, y:m0.h + 3, z:0}, true);
-      if (b.alder > 14) b.kropp.sleep();
+      if (b.alder > 7) b.kropp.sleep();
     }
     if (vakne) { const n = Math.min(4, Math.ceil(dt / .02)); verden.timestep = Math.min(dt / n, .025); for (let i = 0; i < n; i++) verden.step(); lagret = false; }
     if (vakne || nyeTall) { m0 = mal(); plasser(); nyeTall = false; }
-    if (!vakne && !ko.length && !lagret) { lagret = true; for (const b of bokser.values()) b.alder = 9; m0 = mal(); endret(); }
+    if (!vakne && !ko.length && !lagret) { lagret = true; for (const b of bokser.values()) b.alder = 4; m0 = mal(); endret(); }
     const kam = stegKamera(dt);
     kamera.updateMatrixWorld();
     if (naer) {
@@ -314,7 +329,7 @@ export async function lagHaug(lerret, {velg, endret}){
   }
 
   return {
-    smabilde, drikk,
+    smabilde, drikk, kast, reserver: id => reservert.add(id),
     get hoyde(){ return m0.h; }, get opptatt(){ return !!scen; }, get naer(){ return naer; },
     vis: m => visNaer(m), visBoks: id => { const b = bokser.get(id); if (b) visNaer(b.merke, {fraId:id, apen:true}); },
     lukk(){ if (naer && !scen) { naer.mot = 0; vekk(); } },
@@ -323,7 +338,7 @@ export async function lagHaug(lerret, {velg, endret}){
       const ider = new Set(liste.map(o => o.id));
       for (const id of bokser.keys()) if (!ider.has(id)) this.fjern(id);
       for (let i = ko.length - 1; i >= 0; i--) if (!ider.has(ko[i].id)) ko.splice(i, 1);
-      const venter = new Set(ko.map(o => o.id)); if (scen) venter.add(scen.id);
+      const venter = new Set([...reservert, ...ko.map(o => o.id)]); if (scen) venter.add(scen.id);
       for (const o of liste) if (!bokser.has(o.id) && !venter.has(o.id)) {
         const p = plasser?.[o.id];
         if (Array.isArray(p) && p.length === 7 && p.every(Number.isFinite)) nyKropp(o.id, o.merke, {x:p[0], y:p[1], z:p[2]}, {x:p[3], y:p[4], z:p[5], w:p[6]}, null, null, true); else ko.push(o);
@@ -331,10 +346,11 @@ export async function lagHaug(lerret, {velg, endret}){
       m0 = mal(); vekk();
     },
     fjern(id){
+      reservert.delete(id);
       const b = bokser.get(id); if (!b) return; const t = b.kropp.translation();
       if (naer?.id === id) skjulNaer();
       verden.removeRigidBody(b.kropp); bokser.delete(id); nyeTall = true;
-      for (const n of bokser.values()) { const q = n.kropp.translation(); if (Math.hypot(q.x - t.x, q.y - t.y, q.z - t.z) < 2.6) { n.alder = Math.min(n.alder, 9); n.kropp.wakeUp(); } }
+      for (const n of bokser.values()) { const q = n.kropp.translation(); if (Math.hypot(q.x - t.x, q.y - t.y, q.z - t.z) < 2.6) { n.alder = Math.min(n.alder, 4); n.kropp.wakeUp(); } }
       vekk();
     },
     /** Hvor boksene ligger, så haugen er lik neste gang. */

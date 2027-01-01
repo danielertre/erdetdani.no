@@ -34,6 +34,11 @@
   <h2 id="nNavn" tabindex="-1"></h2>
   <p id="nOm"></p>
   <label id="nDatoFelt">Dato <input id="nDato" type="date" min="2027-01-01" max="2027-12-31" required></label>
+  <div id="nAntallFelt" role="group" aria-label="Antall">
+    <button id="nMinus" type="button" aria-label="Én færre">−</button>
+    <output id="nAntall" aria-live="polite">1</output>
+    <button id="nPluss" type="button" aria-label="Én til">+</button>
+  </div>
   <div class="knapper">
     <button class="hoved" id="nDrikk" type="button">Åpne og drikk</button>
     <button id="nFjern" type="button">Fjern boksen</button>

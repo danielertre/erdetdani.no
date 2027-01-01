@@ -48,6 +48,9 @@ h1{font-size:clamp(2rem,6vw,3.2rem)}
 #naer{gap:8px}
 #naer label{display:flex;align-items:center;gap:10px}
 #naer .knapper{margin-top:6px}
+#nAntallFelt{display:flex;align-items:center;gap:8px}
+#nAntallFelt button{padding:4px 14px;min-width:48px}
+#nAntallFelt output{font:400 1.7rem/1 Bevan,serif;min-width:1.7em;text-align:center}
 
 dialog{margin:auto;width:min(720px,100%);max-width:100%;height:min(820px,100dvh);max-height:100dvh;border:0;background:var(--skum);color:inherit;padding:0 20px var(--bunn);overscroll-behavior:contain}
 @media (min-width:740px){dialog{border-radius:18px}}

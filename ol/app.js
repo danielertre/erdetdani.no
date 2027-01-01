@@ -38,21 +38,28 @@ const ider = () => crypto.randomUUID?.() ?? Date.now().toString(36) + Math.rando
 function idag(){ const d = new Date(), s = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); return s < '2027-01-01' ? '2027-01-01' : s > '2027-12-31' ? '2027-12-31' : s; }
 const datotekst = s => new Date(s + 'T12:00').toLocaleDateString('nb-NO', {weekday:'long', day:'numeric', month:'long'});
 
-// Trykker du flere ganger mens en boks er i lufta, tas de etter tur.
-const koe = []; let jobber = false;
-async function registrer(merke, dato = idag()){
-  const id = ider(), ol = {merke:merke.eget ? 'eget' : merke.id, dato, tid:Date.now()};
-  if (merke.eget) Object.assign(ol, {navn:merke.navn, farge:merke.farge});
-  koe.push({id, ol, merke});
+// Den første boksen åpnes og drikkes. Resten av bunken, og det du trykker på imens, kastes raskt etter.
+const koe = [], MAKS = 24; let jobber = false;
+async function registrer(merke, dato = idag(), antall = 1){
+  const nye = Array.from({length:antall}, (_, i) => {
+    const ol = {merke:merke.eget ? 'eget' : merke.id, dato, tid:Date.now() + i};
+    if (merke.eget) Object.assign(ol, {navn:merke.navn, farge:merke.farge});
+    return {id:ider(), ol, merke};
+  });
+  for (const j of nye) { haug.reserver(j.id); endre(j.id, j.ol); }   // alt lagres med en gang, også om siden lukkes midt i
+  koe.push(...nye); vis();
   if (jobber) return;
-  jobber = true; document.body.classList.add('drikker');
+  jobber = true; $('naer').hidden = true; $('bunn').hidden = false;
+  const kastet = [];
   while (koe.length) {
-    const j = koe.shift(), ferdig = haug.drikk(j.merke, j.id);   // haugen må vite om boksen før lista oppdateres
-    endre(j.id, j.ol); $('naer').hidden = true; $('bunn').hidden = false; vis();
-    await ferdig; if (!data.ol[j.id]) haug.fjern(j.id);
-    si(j.merke.navn + ' lagt på haugen.', () => { haug.fjern(j.id); endre(j.id, null); vis(); });
+    const j = koe.shift(); if (!data.ol[j.id]) { haug.fjern(j.id); continue; }
+    if (!kastet.length) await haug.drikk(j.merke, j.id);
+    else { haug.kast(j.merke, j.id); await new Promise(ok => setTimeout(ok, 190)); }
+    kastet.push(j); if (!data.ol[j.id]) haug.fjern(j.id);
   }
-  jobber = false; document.body.classList.remove('drikker');
+  jobber = false; if (!kastet.length) return haug.lukk();
+  const n = kastet.length, like = kastet.every(j => j.merke === kastet[0].merke);
+  si((n > 1 ? n + ' ' : '') + (like ? kastet[0].merke.navn : 'bokser') + ' lagt på haugen.', () => { for (const j of kastet) if (data.ol[j.id]) { haug.fjern(j.id); endre(j.id, null); } vis(); });
 }
 
 /* ---------- Visning ---------- */
@@ -73,15 +80,20 @@ function si(tekst, angre){
 }
 
 /* ---------- Én boks på nært hold ---------- */
-let valgt = null;
+let valgt = null, antall = 1;
+function settAntall(n){
+  antall = Math.min(MAKS, Math.max(1, n)); $('nAntall').textContent = antall; $('nMinus').disabled = antall === 1; $('nPluss').disabled = antall === MAKS;
+  $('nDrikk').textContent = antall > 1 ? `Åpne og drikk ${antall}` : 'Åpne og drikk';
+}
+$('nMinus').onclick = () => settAntall(antall - 1); $('nPluss').onclick = () => settAntall(antall + 1);
 function apneNaer(merke, id){
   valgt = {merke, id}; $('beskjed').hidden = true;
   $('nNavn').textContent = merke.navn; $('nOm').textContent = id ? 'Drukket ' + datotekst(data.ol[id].dato) : undertekst(merke);
-  $('nDatoFelt').hidden = $('nDrikk').hidden = !!id; $('nFjern').hidden = !id; $('nLukk').textContent = id ? 'Legg tilbake' : 'Bytt merke';
+  $('nDatoFelt').hidden = $('nAntallFelt').hidden = $('nDrikk').hidden = !!id; settAntall(1); $('nFjern').hidden = !id; $('nLukk').textContent = id ? 'Legg tilbake' : 'Bytt merke';
   $('nDato').value = idag(); $('bunn').hidden = true; $('naer').hidden = false; $('nNavn').focus({preventScroll:true});
 }
 function lukkNaer(){ $('naer').hidden = true; $('bunn').hidden = false; haug.lukk(); }
-$('nDrikk').onclick = () => { if (!$('nDato').reportValidity()) return; registrer(valgt.merke, $('nDato').value); };
+$('nDrikk').onclick = () => { if (!$('nDato').reportValidity()) return; registrer(valgt.merke, $('nDato').value, antall); };
 $('nLukk').onclick = () => { const tilbake = !valgt.id; lukkNaer(); if (tilbake) apneVelg(); };
 $('nFjern').onclick = () => { const {id} = valgt; $('naer').hidden = true; $('bunn').hidden = false; fjern(id); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('naer').hidden) lukkNaer(); });
