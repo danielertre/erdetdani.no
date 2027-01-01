@@ -58,7 +58,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
       <details>
         <summary>Slett kontoen min</summary>
         <form id="slett">
-          <p class="liten">Dette sletter brukeren, prosjektene og dartstatistikken din for godt. Det kan ikke angres.</p>
+          <p class="liten">Dette sletter brukeren, prosjektene, dartstatistikken og ølhaugen din for godt. Det kan ikke angres.</p>
           <label id="slettPassord">Passord<input id="spass" type="password" autocomplete="current-password"></label>
           <button class="fare" id="slettKnapp">Slett kontoen og alle data</button>
         </form>
@@ -70,7 +70,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-deco
 <script type="module">
 import {aktiv, klar} from './konto.js';
 const $ = id => document.getElementById(id);
-const MAL = {hjem:'../', fritid:'../fritid/', jobb:'../jobb/', dart:'../dart/', treforbindelser:'../treforbindelser/'};
+const MAL = {hjem:'../', fritid:'../fritid/', jobb:'../jobb/', dart:'../dart/', ol:'../ol/', treforbindelser:'../treforbindelser/'};
 const til = MAL[new URLSearchParams(location.search).get('til')] || '../';
 $('tilbake').href = til;
 const FEIL = {

@@ -2,7 +2,7 @@
 import config from './firebase-config.js';
 
 export const aktiv = !!config;
-const SAMLINGER = ['dart', 'prosjekter'];
+const SAMLINGER = ['dart', 'prosjekter', 'ol'];
 
 /** Gir {bruker, lager(samling), …} når det er avklart om noen er logget inn. Er innlogging ikke satt opp: null. */
 export const klar = aktiv ? start() : Promise.resolve(null);
@@ -55,7 +55,9 @@ async function start(){
       if (passord != null) await f.reauthenticateWithCredential(u, f.EmailAuthProvider.credential(u.email, passord));
       else await f.reauthenticateWithPopup(u, new f.GoogleAuthProvider());
       for (const navn of SAMLINGER) {
-        const docs = (await f.getDocsFromServer(samling(navn))).docs;
+        let docs;
+        try { docs = (await f.getDocsFromServer(samling(navn))).docs; }
+        catch(e){ if (navn === 'ol' && e?.code === 'permission-denied') continue; throw e; }   // reglene er ikke åpnet for øl ennå, så der ligger det ingenting
         for (let i = 0; i < docs.length; i += 400) {
           const b = f.writeBatch(db);
           docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
