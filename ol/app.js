@@ -130,7 +130,18 @@ function visTall(){
   $('tSum').textContent = l.length ? `${l.length} øl fordelt på ${r.length} ${r.length === 1 ? 'merke' : 'merker'}.` : 'Her kommer merkene og datoene når du har lagt inn den første.';
   $('tMerker').replaceChildren(...r.map(([m, n]) => { const s = lag('i'); s.style.setProperty('--a', n / r[0][1]); return lag('li', {}, haug ? lag('img', {src:haug.smabilde(m), alt:''}) : '', lag('span', {}, m.navn, s), lag('b', {textContent:n})); }));
   $('hLogg').hidden = !l.length;
-  $('tLogg').replaceChildren(...l.reverse().map(o => { const navn = merkeFor(o).navn, k = lag('button', {type:'button', textContent:'Fjern', onclick:() => { fjern(o.id); visTall(); }}); k.setAttribute('aria-label', `Fjern ${navn}, ${datotekst(o.dato)}`); k.disabled = !haug; return lag('li', {}, lag('span', {}, navn, lag('small', {textContent:datotekst(o.dato)})), k); }));
+  // Én linje per dato. Åpner du den, ser du merkene og kan fjerne én og én.
+  const apne = new Set([...$('tLogg').querySelectorAll('details[open]')].map(d => d.dataset.dato)), dager = new Map();
+  for (const o of l.reverse()) { if (!dager.has(o.dato)) dager.set(o.dato, new Map()); const d = dager.get(o.dato), m = merkeFor(o); d.set(m, [...(d.get(m) || []), o.id]); }
+  $('tLogg').replaceChildren(...[...dager].map(([dato, merker]) => {
+    const rader = [...merker].sort((a, b) => b[1].length - a[1].length), sum = rader.reduce((n, r) => n + r[1].length, 0);
+    const d = lag('details', {open:apne.has(dato)},
+      lag('summary', {}, lag('span', {}, datotekst(dato), lag('small', {textContent:rader.map(([m, x]) => (x.length > 1 ? x.length + ' ' : '') + m.navn).join(', ')})), lag('b', {textContent:sum})),
+      lag('ul', {}, ...rader.map(([m, x]) => {
+        const k = lag('button', {type:'button', textContent:x.length > 1 ? 'Fjern én' : 'Fjern', disabled:!haug, onclick:() => { fjern(x[0]); visTall(); }});
+        k.setAttribute('aria-label', `Fjern én ${m.navn}, ${datotekst(dato)}`); return lag('li', {}, `${x.length} ${m.navn}`, k); })));
+    d.dataset.dato = dato; return lag('li', {}, d);
+  }));
   const gamle = bruker ? Object.keys(lesData('').ol).length : 0;
   $('flytt').hidden = !gamle || !lager; $('flytt').textContent = `Flytt ${gamle} øl fra denne enheten til kontoen`;
   $('kInfo').textContent = !bruker ? 'Boksene lagres i denne nettleseren.' : kontofeil ? 'Får ikke lagret på kontoen nå. Boksene ligger trygt på denne enheten og sendes når det virker igjen.' : 'Boksene lagres på kontoen din.';

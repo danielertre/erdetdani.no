@@ -80,9 +80,18 @@ fieldset{border:0}
 #tMerker i{display:block;height:12px;border-radius:3px;background:var(--ol);width:calc(var(--a)*100%)}
 #tMerker b{font:400 1.5rem Bevan,serif}
 #hLogg{margin-top:26px}
-#tLogg li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--strek);min-height:52px}
+#tLogg>li{border-bottom:1px solid var(--strek)}
+#tLogg summary{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:14px;align-items:center;min-height:56px;padding:8px 2px;cursor:pointer;list-style:none}
+#tLogg summary::-webkit-details-marker{display:none}
+#tLogg summary::after{content:"";width:9px;height:9px;border:solid var(--dus);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px}
+#tLogg [open]>summary::after{transform:rotate(-135deg);margin-top:5px}
+#tLogg summary span::first-letter{text-transform:uppercase}
+#tLogg summary span{display:block}
 #tLogg small{display:block;font-size:1rem;color:var(--dus)}
-#tLogg button{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;color:var(--rod)}
+#tLogg b{font:400 1.3rem Bevan,serif}
+#tLogg ul{list-style:none;padding:0 0 10px 14px}
+#tLogg ul li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#tLogg button{border:0;background:none;padding:0 4px;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--rod)}
 .kontodel{display:grid;gap:12px;margin:26px 0 10px;justify-items:start}
 
 #beskjed{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bunn) + 184px);display:flex;align-items:center;gap:14px;background:var(--mork);color:var(--skum);border-radius:10px;padding:2px 8px 2px 18px;max-width:calc(100% - 32px);white-space:nowrap}
