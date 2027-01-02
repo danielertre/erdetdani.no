@@ -7,6 +7,8 @@
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <meta name="description" content="Beregningsverktøy for treforbindelser etter NS-EN 1995-1-1 (Eurokode 5). Man velger tre-tre eller stål-tre, materialer, festemiddel, geometri og laster fra rullgardiner, og får bæreevne, utnyttelse og figurer av snitt, plan og kraftfordeling. Beregninger og verdibibliotek kan vises ved behov. Ligner et regneark for dimensjonering av spiker-, skrue-, bolt- og dybelforbindelser.">
 <link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 
@@ -258,7 +260,16 @@
   <div class="card sidesummary" id="sideSum"></div>
   <div class="card fig"><h3>Snitt – inntrengningsdybde <span class="ref">EC5, 8.2</span></h3><p>Innstikk i hvert element (t₁, t₂), penetrasjonslengde og festemiddeltype.</p><div id="fig1"></div></div>
   <div class="card fig"><h3>Plan – festemiddelbilde og påførte laster <span class="ref">CR = tyngdepunkt</span></h3><p>Oppdateres ved endring av antall, avstander, festemiddeltype og laster.</p><div id="fig2"></div></div>
-  <div class="card fig"><h3>Kraftfordeling og utnyttelse i gruppen <span class="ref">fritt rotasjonssenter</span></h3><p>Kraft (vektor) og utnyttelse for hvert enkelt festemiddel.</p><div id="fig3"></div></div>
+  <div class="card fig"><h3>Kraftfordeling og utnyttelse i gruppen <span class="ref">fritt rotasjonssenter</span></h3><p>Kraft (vektor) og utnyttelse for hvert enkelt festemiddel.</p><div id="fig3d" hidden>
+      <div class="verktoy3d">
+        <div role="group" aria-label="Visning"><button type="button" data-vis="3d">3D</button><button type="button" data-vis="ovenfra">Ovenfra</button><button type="button" data-vis="side">Side</button><button type="button" data-vis="ende">Ende</button><button type="button" data-vis="under">Under</button></div>
+        <div role="group" aria-label="Vis i figuren"><button type="button" data-valg="gjennom" aria-pressed="true">Gjennomsiktig</button><button type="button" data-valg="mal" aria-pressed="true">Mål</button><button type="button" data-valg="laster" aria-pressed="true">Krefter</button></div>
+        <div role="group" aria-label="Zoom"><button type="button" data-zoom="0.8" aria-label="Zoom inn">+</button><button type="button" data-zoom="1.25" aria-label="Zoom ut">−</button></div>
+      </div>
+      <div class="flate3d"></div>
+      <div class="skala3d"><span>UF</span><i class="g"></i><span>≤ 0,5</span><i class="y"></i><span>0,8</span><i class="o"></i><span>1,0</span><i class="r"></i><span>&gt; 1,0</span><span class="info3d"></span></div>
+      <p class="hint">Sjiktene har riktig tykkelse. Lengde og bredde på treet er skjematisk. Dra for å rotere, og klikk i figuren før du zoomer med rullehjulet.</p>
+    </div><div id="fig3"></div></div>
 </aside>
 </div>
 
@@ -271,5 +282,6 @@
 <script src="calc.js"></script>
 <script src="figures.js"></script>
 <script src="app.js"></script>
+<script type="module" src="figur3d.js"></script>
 </body>
 </html>

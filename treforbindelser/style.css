@@ -173,6 +173,26 @@ td.expr { font-family: var(--mono); font-size: 12px; color: #4a5a6e; text-align:
 .sidesummary { padding: 12px 14px; display: flex; align-items: center; gap: 14px; }
 .sidesummary .big { font-size: 28px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
+/* ---------- 3D-figur ---------- */
+.verktoy3d { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin: 8px 0; }
+.verktoy3d > div { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#fig3d button { appearance: none; border: 0; background: #fff; color: var(--ink); font: inherit; font-size: 13px; padding: 6px 10px; cursor: pointer; }
+#fig3d button:hover { background: #f5f7f9; }
+#fig3d button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.verktoy3d button + button { border-left: 1px solid var(--line) !important; }
+#fig3d button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.flate3d { position: relative; aspect-ratio: 62 / 46; }
+.flate3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; border-radius: 8px; }
+.flate3d canvas:active { cursor: grabbing; }
+.flate3d canvas:focus-visible { outline: 2px solid var(--accent-2); }
+.flate3d .over3d { pointer-events: none; }
+.tips3d { position: absolute; z-index: 1; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
+.skala3d { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.skala3d i { width: 14px; height: 14px; border-radius: 50%; margin-left: 6px; }
+.skala3d .g { background: #2f9e5f; } .skala3d .y { background: #f0cb2e; } .skala3d .o { background: #ef8a1f; } .skala3d .r { background: #cf2b24; }
+.info3d { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+#fig3d .hint { margin: 6px 0 0; }
+
 /* ---------- modal ---------- */
 .modal { position: fixed; inset: 0; background: rgba(9, 25, 32, .35); z-index: 50; display: grid; place-items: center; padding: 18px; }
 .modal .box { background: #fff; border-radius: 12px; max-width: 520px; width: 100%; padding: 26px 28px; box-shadow: 0 12px 48px rgba(9, 25, 32, .18); }
@@ -201,6 +221,8 @@ footer { max-width: 1480px; margin: 0 auto; padding: 0 22px 30px; color: var(--m
   .wrap { grid-template-columns: 1fr; padding: 8px; }
   .side { position: static; max-height: none; overflow: visible; page-break-inside: avoid; }
   .card { box-shadow: none; break-inside: avoid-page; }
+  .verktoy3d, .tips3d, #fig3d .hint { display: none !important; }
+  .skala3d i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .scroll { max-height: none; overflow: visible; }
   .card > summary::after { display: none; }
 }

@@ -200,6 +200,7 @@
       $('#results').innerHTML = '<div class="placeholder">Velg forbindelsestype (Tre–tre eller Stål–tre) i steg 1 for å starte.</div>';
       $('#calcBody').innerHTML = ''; $('#libBody').innerHTML = renderLibrary(null);
       $('#fig1').innerHTML = $('#fig2').innerHTML = $('#fig3').innerHTML = '<div class="placeholder">—</div>';
+      last = null; if (window.Fig3D) window.Fig3D.skjul();
       $('#sideSum').innerHTML = '<div class="hint">Velg forbindelsestype for å starte.</div>';
       return;
     }
@@ -223,10 +224,20 @@
     $('#libBody').innerHTML = renderLibrary(inp);
     $('#fig1').innerHTML = F.section(inp, res);
     $('#fig2').innerHTML = F.plan(inp, res);
-    $('#fig3').innerHTML = F.forces(inp, res);
+    tegnKrefter();
     renderSideSummary(inp, res);
     renderSpacingMsgs(res);
     updateSubHint();
+  }
+
+  /* 3D når figur3d.js er lastet og nettleseren har WebGL, ellers 2D-figuren */
+  function tegnKrefter() {
+    if (!last) return;
+    if (window.Fig3D) {
+      try { window.Fig3D.vis(last.inp, last.res); $('#fig3').innerHTML = ''; return; }
+      catch (err) { console.error(err); window.Fig3D.skjul(); }
+    }
+    $('#fig3').innerHTML = F.forces(last.inp, last.res);
   }
 
   function renderChips() {
@@ -536,7 +547,7 @@
     initStatic();
     bindAll();
     show();
-    window.__app = { get: function () { return S; }, last: function () { return last; } };
+    window.__app = { get: function () { return S; }, last: function () { return last; }, tegnKrefter: tegnKrefter };
     kobleKonto().catch(function () { konto = 'feil'; renderKonto(); });
   }
   /* Viser prosjektet som ligger i S */
